@@ -3,161 +3,104 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>المتجر ونظام الإدارة</title>
+  <title>Λ И G E Я - نظام إدارة الطلبات والأرباح</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; margin: 0; padding: 0; color: #0f172a; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0b0f19; color: #f8fafc; margin: 0; padding: 0; }
     .hidden { display: none !important; }
 
-    /* شريط علوي */
-    .navbar { background: #0f172a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .navbar h1 { margin: 0; font-size: 18px; }
-    .nav-btn { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
-    .nav-btn:hover { background: #475569; }
-    .logout-btn { background: #ef4444; }
-    .logout-btn:hover { background: #dc2626; }
-
-    /* واجهة المتجر */
-    .store-box { max-width: 500px; margin: 35px auto; background: #fff; padding: 28px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
-    .store-box h2 { margin-top: 0; text-align: center; color: #0f172a; }
-    label { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 14px; }
-    input, select, textarea { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-family: inherit; }
-    .price-box { background: #f0f9ff; padding: 14px; border-radius: 8px; margin-top: 18px; text-align: center; font-size: 19px; font-weight: bold; color: #0284c7; border: 1px dashed #7dd3fc; }
-    .primary-btn { width: 100%; margin-top: 20px; padding: 13px; background: #0284c7; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    .primary-btn:hover { background: #0369a1; }
-    .msg-ok { text-align: center; margin-top: 15px; font-weight: bold; color: #16a34a; }
-
-    /* واجهة تسجيل الدخول */
-    .login-box { max-width: 380px; margin: 60px auto; background: #1e293b; color: #fff; padding: 30px; border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-    .login-box h2 { margin-top: 0; text-align: center; }
-    .login-box input { background: #0f172a; color: #fff; border: 1px solid #334155; margin-bottom: 12px; }
-    .login-btn { width: 100%; padding: 12px; background: #10b981; color: #fff; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
-    .login-btn:hover { background: #059669; }
-    .err-msg { color: #f87171; text-align: center; font-size: 14px; margin-top: 10px; }
+    /* شاشة الدخول */
+    .login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+    .login-box { width: 100%; max-width: 380px; background: #151c2c; padding: 32px; border-radius: 16px; border: 1px solid #263147; box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
+    .login-box h2 { margin: 0 0 8px; text-align: center; letter-spacing: 2px; }
+    .login-box p { margin: 0 0 22px; text-align: center; color: #94a3b8; font-size: 13px; }
+    .login-box input { width: 100%; padding: 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #334155; background: #0b0f19; color: #fff; font-size: 15px; }
+    .login-btn { width: 100%; padding: 13px; background: #dc2626; color: #fff; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
+    .login-btn:hover { background: #b91c1c; }
+    .err-msg { color: #f87171; text-align: center; font-size: 14px; margin-top: 12px; }
 
     /* لوحة التحكم */
-    .admin-wrap { max-width: 1250px; margin: 20px auto; padding: 0 16px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 15px; margin-bottom: 20px; }
-    .stat-card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-    .stat-card h4 { margin: 0 0 8px; color: #64748b; font-size: 14px; }
-    .stat-card .val { font-size: 24px; font-weight: bold; }
-    .profit-val { color: #16a34a; }
-    .section { background: #fff; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 12px 8px; text-align: right; }
-    th { background: #f8fafc; font-weight: 700; white-space: nowrap; }
-    input.edit-price { width: 85px; padding: 6px; border: 1px solid #94a3b8; border-radius: 5px; font-weight: bold; }
-    select.status-sel { padding: 6px; border-radius: 5px; border: 1px solid #94a3b8; }
-    .save-btn { background: #0284c7; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; margin-left: 4px; }
-    .del-btn { background: #fee2e2; color: #dc2626; border: none; padding: 6px 10px; border-radius: 5px; cursor: pointer; }
-    .add-prod-form { display: flex; gap: 10px; flex-wrap: wrap; }
-    .add-prod-form input { flex: 1; min-width: 160px; }
-    .add-prod-form button { background: #10b981; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    .navbar { background: #151c2c; padding: 15px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #263147; }
+    .navbar h1 { margin: 0; font-size: 18px; letter-spacing: 1px; }
+    .logout-btn { background: #334155; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .logout-btn:hover { background: #ef4444; }
+
+    .container { max-width: 1350px; margin: 24px auto; padding: 0 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #151c2c; padding: 20px; border-radius: 12px; border: 1px solid #263147; }
+    .stat-card h4 { margin: 0 0 8px; color: #94a3b8; font-size: 13px; }
+    .stat-card .val { font-size: 26px; font-weight: bold; }
+    .profit-val { color: #22c55e; }
+
+    .section { background: #151c2c; padding: 20px; border-radius: 12px; border: 1px solid #263147; overflow-x: auto; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .refresh-btn { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #263147; padding: 12px 10px; text-align: right; vertical-align: top; }
+    th { background: #1e293b; color: #cbd5e1; font-weight: 700; white-space: nowrap; }
+    input.edit-num { width: 85px; padding: 6px; border: 1px solid #475569; border-radius: 6px; background: #0b0f19; color: #fff; font-weight: bold; }
+    select.status-sel { padding: 6px; border-radius: 6px; border: 1px solid #475569; background: #0b0f19; color: #fff; }
+    .save-btn { background: #16a34a; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 4px; display: block; width: 100%; }
+    .del-btn { background: #7f1d1d; color: #fecaca; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; display: block; width: 100%; }
+    .items-pre { white-space: pre-wrap; font-size: 13px; color: #e2e8f0; max-width: 240px; }
   </style>
 </head>
 <body>
 
-  <!-- الشريط العلوي -->
-  <div class="navbar">
-    <h1>متجري الإلكتروني</h1>
-    <div>
-      <button id="btnShowStore" class="nav-btn hidden" onclick="switchView('store')">عرض المتجر</button>
-      <button id="btnShowAdmin" class="nav-btn" onclick="openAdminArea()">دخول الإدارة</button>
-      <button id="btnLogout" class="nav-btn logout-btn hidden" onclick="logout()">تسجيل خروج</button>
-    </div>
-  </div>
-
-  <!-- 1. واجهة المتجر للعملاء -->
-  <div id="storeView" class="store-box">
-    <h2>اطلب منتجك الآن</h2>
-    <form id="orderForm">
-      <label>اختر المنتج</label>
-      <select id="productSelect" required></select>
-
-      <label>الكمية</label>
-      <input type="number" id="quantity" value="1" min="1" required>
-
-      <label>الاسم بالكامل</label>
-      <input type="text" id="customerName" placeholder="أدخل اسمك" required>
-
-      <label>رقم الموبايل</label>
-      <input type="tel" id="phone" placeholder="01xxxxxxxxx" required>
-
-      <label>العنوان بالتفصيل</label>
-      <textarea id="address" rows="2" placeholder="المحافظة - المدينة - الشارع" required></textarea>
-
-      <div class="price-box">الإجمالي: <span id="totalDisplay">0</span> جنيه</div>
-
-      <button type="submit" class="primary-btn" id="submitBtn">تأكيد الطلب</button>
-      <div id="statusMsg" class="msg-ok"></div>
-    </form>
-  </div>
-
-  <!-- 2. واجهة تسجيل الدخول السرية -->
-  <div id="loginView" class="login-box hidden">
-    <h2>دخول الإدارة</h2>
-    <form id="loginForm">
-      <input type="email" id="email" placeholder="البريد الإلكتروني" required>
-      <input type="password" id="password" placeholder="كلمة المرور" required>
-      <button type="submit" class="login-btn">دخول</button>
-      <div id="errMsg" class="err-msg"></div>
-    </form>
-  </div>
-
-  <!-- 3. لوحة التحكم الخاصة بك -->
-  <div id="adminView" class="admin-wrap hidden">
-    <div class="stats">
-      <div class="stat-card"><h4>عدد الطلبات</h4><div class="val" id="totalOrders">0</div></div>
-      <div class="stat-card"><h4>إجمالي البيع الفعلي</h4><div class="val" id="totalSales">0 ج</div></div>
-      <div class="stat-card"><h4>إجمالي التكلفة الأصلية</h4><div class="val" id="totalCost">0 ج</div></div>
-      <div class="stat-card"><h4>صافي الربح الكلي</h4><div class="val profit-val" id="totalProfit">0 ج</div></div>
-    </div>
-
-    <div class="section">
-      <h3>إدارة الطلبات الواردة</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>العميل</th>
-            <th>الموبايل والعنوان</th>
-            <th>المنتج (الكمية)</th>
-            <th>التكلفة الأصلية</th>
-            <th>سعر الموقع</th>
-            <th>السعر الفعلي (تعديل)</th>
-            <th>صافي الربح</th>
-            <th>الحالة</th>
-            <th>إجراء</th>
-          </tr>
-        </thead>
-        <tbody id="ordersTable"></tbody>
-      </table>
-    </div>
-
-    <div class="section">
-      <h3>إضافة منتج جديد للمتجر</h3>
-      <form class="add-prod-form" id="addProductForm">
-        <input type="text" id="pName" placeholder="اسم المنتج" required>
-        <input type="number" step="0.01" id="pCost" placeholder="تمنه الأصلي عليك" required>
-        <input type="number" step="0.01" id="pSell" placeholder="سعر البيع في الموقع" required>
-        <button type="submit">إضافة المنتج</button>
+  <!-- شاشة الباسوورد -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-box">
+      <h2>Λ И G E Я</h2>
+      <p>نظام إدارة الطلبات والأرباح الخاص</p>
+      <form id="loginForm">
+        <input type="email" id="email" placeholder="البريد الإلكتروني" required>
+        <input type="password" id="password" placeholder="كلمة المرور" required>
+        <button type="submit" class="login-btn">دخول للسيستم</button>
+        <div id="errMsg" class="err-msg"></div>
       </form>
     </div>
+  </div>
 
-    <div class="section">
-      <h3>المنتجات الحالية</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>المنتج</th>
-            <th>التكلفة الأصلية</th>
-            <th>سعر الموقع</th>
-            <th>حذف</th>
-          </tr>
-        </thead>
-        <tbody id="productsTable"></tbody>
-      </table>
+  <!-- لوحة التحكم -->
+  <div id="adminView" class="hidden">
+    <div class="navbar">
+      <h1>Λ И G E Я — لوحة الإدارة والأرباح</h1>
+      <button class="logout-btn" onclick="logout()">تسجيل خروج</button>
+    </div>
+
+    <div class="container">
+      <div class="stats">
+        <div class="stat-card"><h4>إجمالي الطلبات</h4><div class="val" id="totalOrders">0</div></div>
+        <div class="stat-card"><h4>إجمالي المبيعات الفعلية</h4><div class="val" id="totalSales">0 ج</div></div>
+        <div class="stat-card"><h4>إجمالي تكلفة المنتجات</h4><div class="val" id="totalCost">0 ج</div></div>
+        <div class="stat-card"><h4>صافي الربح الكلي</h4><div class="val profit-val" id="totalProfit">0 ج</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <h3 style="margin:0;">أوردرات موقع anger-wear.online</h3>
+          <button class="refresh-btn" onclick="loadOrders()">🔄 تحديث الطلبات</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>التاريخ</th>
+              <th>بيانات العميل</th>
+              <th>تفاصيل الأوردر والمقاسات</th>
+              <th>تمن البرودكت الأصلي</th>
+              <th>سعر الموقع</th>
+              <th>السعر بعد الخصم/التعديل</th>
+              <th>صافي الربح</th>
+              <th>الحالة</th>
+              <th>حفظ / حذف</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTable"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -166,133 +109,36 @@
   const SUPABASE_KEY = 'sb_publishable_Ho-beZPA_drVhgHp0tX_RQ_DSp0sqmC';
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  let productsList = [];
-
-  // التبديل بين الشاشات
-  function switchView(view) {
-    document.getElementById('storeView').classList.add('hidden');
-    document.getElementById('loginView').classList.add('hidden');
-    document.getElementById('adminView').classList.add('hidden');
-
-    if (view === 'store') {
-      document.getElementById('storeView').classList.remove('hidden');
-      document.getElementById('btnShowStore').classList.add('hidden');
-      document.getElementById('btnShowAdmin').classList.remove('hidden');
-      loadProducts();
-    } else if (view === 'login') {
-      document.getElementById('loginView').classList.remove('hidden');
-      document.getElementById('btnShowStore').classList.remove('hidden');
-      document.getElementById('btnShowAdmin').classList.add('hidden');
-    } else if (view === 'admin') {
-      document.getElementById('adminView').classList.remove('hidden');
-      document.getElementById('btnShowStore').classList.remove('hidden');
-      document.getElementById('btnShowAdmin').classList.add('hidden');
-      document.getElementById('btnLogout').classList.remove('hidden');
-      loadOrders();
-      loadProducts();
-    }
-  }
-
-  async function openAdminArea() {
+  async function init() {
     const { data: { session } } = await db.auth.getSession();
     if (session) {
-      switchView('admin');
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('adminView').classList.remove('hidden');
+      loadOrders();
     } else {
-      switchView('login');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('adminView').classList.add('hidden');
     }
   }
 
-  // تسجيل الدخول
   document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
     const { error } = await db.auth.signInWithPassword({ email, password });
     if (error) {
-      document.getElementById('errMsg').innerText = 'البريد الإلكتروني أو كلمة المرور غير صحيحة!';
+      document.getElementById('errMsg').innerText = 'بيانات الدخول غير صحيحة!';
     } else {
       document.getElementById('errMsg').innerText = '';
-      switchView('admin');
+      init();
     }
   });
 
   async function logout() {
     await db.auth.signOut();
-    document.getElementById('btnLogout').classList.add('hidden');
-    switchView('store');
+    init();
   }
 
-  // تحميل المنتجات للمتجر ولوحة التحكم
-  async function loadProducts() {
-    const { data } = await db.from('products').select('*').order('id');
-    const select = document.getElementById('productSelect');
-    const pTable = document.getElementById('productsTable');
-
-    if (data && data.length > 0) {
-      productsList = data;
-      select.innerHTML = data.map(p => `<option value="${p.id}">${p.name} - (${p.selling_price} جنيه)</option>`).join('');
-      if (pTable) {
-        pTable.innerHTML = data.map(p => `
-          <tr>
-            <td>${p.name}</td>
-            <td>${p.cost_price} ج</td>
-            <td>${p.selling_price} ج</td>
-            <td><button class="del-btn" onclick="deleteProduct(${p.id})">حذف</button></td>
-          </tr>
-        `).join('');
-      }
-      updateTotal();
-    } else {
-      select.innerHTML = '<option value="">لا توجد منتجات متاحة حالياً</option>';
-      if (pTable) pTable.innerHTML = '';
-    }
-  }
-
-  function updateTotal() {
-    const selectedId = document.getElementById('productSelect').value;
-    const qty = parseInt(document.getElementById('quantity').value) || 1;
-    const prod = productsList.find(p => p.id == selectedId);
-    document.getElementById('totalDisplay').innerText = prod ? (prod.selling_price * qty) : 0;
-  }
-
-  document.getElementById('productSelect').addEventListener('change', updateTotal);
-  document.getElementById('quantity').addEventListener('input', updateTotal);
-
-  // إرسال طلب جديد من العميل
-  document.getElementById('orderForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true;
-    btn.innerText = 'جاري إرسال الطلب...';
-
-    const selectedId = document.getElementById('productSelect').value;
-    const qty = parseInt(document.getElementById('quantity').value) || 1;
-    const prod = productsList.find(p => p.id == selectedId);
-
-    const { error } = await db.from('orders').insert([{
-      customer_name: document.getElementById('customerName').value,
-      phone: document.getElementById('phone').value,
-      address: document.getElementById('address').value,
-      product_name: prod.name,
-      quantity: qty,
-      original_cost: prod.cost_price * qty,
-      website_price: prod.selling_price * qty,
-      final_price: prod.selling_price * qty
-    }]);
-
-    btn.disabled = false;
-    btn.innerText = 'تأكيد الطلب';
-
-    if (!error) {
-      document.getElementById('statusMsg').innerText = 'تم استلام طلبك بنجاح! سنتواصل معك قريباً.';
-      document.getElementById('orderForm').reset();
-      updateTotal();
-    } else {
-      alert('حدث خطأ: ' + error.message);
-    }
-  });
-
-  // تحميل الطلبات في لوحة التحكم
   async function loadOrders() {
     const { data, error } = await db.from('orders').select('*').order('id', { ascending: false });
     if (error) return alert(error.message);
@@ -308,21 +154,29 @@
         profit += Number(o.net_profit);
       }
 
-      const profitColor = o.net_profit >= 0 ? '#16a34a' : '#dc2626';
+      const dateStr = new Date(o.created_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+      const profitColor = o.net_profit >= 0 ? '#22c55e' : '#ef4444';
+
       tbody.innerHTML += `
         <tr>
           <td>${o.id}</td>
-          <td><strong>${o.customer_name}</strong></td>
-          <td>${o.phone}<br><small>${o.address}</small></td>
-          <td>${o.product_name} (×${o.quantity})</td>
-          <td>${o.original_cost} ج</td>
+          <td style="white-space:nowrap; font-size:12px; color:#94a3b8;">${dateStr}</td>
+          <td>
+            <strong>${o.customer_name}</strong><br>
+            📞 ${o.phone}<br>
+            ${o.alt_phone ? '📱 ' + o.alt_phone + '<br>' : ''}
+            <small style="color:#94a3b8;">📍 ${o.address}</small>
+          </td>
+          <td><div class="items-pre">${o.items_details}</div></td>
+          <td><input type="number" step="0.01" class="edit-num" id="cost-${o.id}" value="${o.original_cost}"></td>
           <td>${o.website_price} ج</td>
-          <td><input type="number" step="0.01" class="edit-price" id="price-${o.id}" value="${o.final_price}"></td>
-          <td style="font-weight:bold; color:${profitColor}">${o.net_profit} ج</td>
+          <td><input type="number" step="0.01" class="edit-num" id="price-${o.id}" value="${o.final_price}"></td>
+          <td style="font-weight:bold; font-size:15px; color:${profitColor}">${o.net_profit} ج</td>
           <td>
             <select class="status-sel" id="status-${o.id}">
               <option value="جديد" ${o.status==='جديد'?'selected':''}>جديد</option>
               <option value="تم التأكيد" ${o.status==='تم التأكيد'?'selected':''}>تم التأكيد</option>
+              <option value="تم الشحن" ${o.status==='تم الشحن'?'selected':''}>تم الشحن</option>
               <option value="تم التسليم" ${o.status==='تم التسليم'?'selected':''}>تم التسليم</option>
               <option value="ملغي" ${o.status==='ملغي'?'selected':''}>ملغي</option>
             </select>
@@ -342,42 +196,25 @@
   }
 
   async function updateOrder(id) {
-    const newPrice = parseFloat(document.getElementById(`price-${id}`).value);
+    const newCost = parseFloat(document.getElementById(`cost-${id}`).value) || 0;
+    const newPrice = parseFloat(document.getElementById(`price-${id}`).value) || 0;
     const newStatus = document.getElementById(`status-${id}`).value;
-    const { error } = await db.from('orders').update({ final_price: newPrice, status: newStatus }).eq('id', id);
+
+    const { error } = await db.from('orders')
+      .update({ original_cost: newCost, final_price: newPrice, status: newStatus })
+      .eq('id', id);
+
     if (!error) loadOrders();
-    else alert('خطأ في التحديث: ' + error.message);
+    else alert('خطأ: ' + error.message);
   }
 
   async function deleteOrder(id) {
-    if (!confirm('هل أنت متأكد من حذف هذا الطلب؟')) return;
+    if (!confirm('حذف هذا الطلب نهائياً؟')) return;
     await db.from('orders').delete().eq('id', id);
     loadOrders();
   }
 
-  // إضافة وحذف المنتجات
-  document.getElementById('addProductForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const name = document.getElementById('pName').value;
-    const cost_price = parseFloat(document.getElementById('pCost').value);
-    const selling_price = parseFloat(document.getElementById('pSell').value);
-    const { error } = await db.from('products').insert([{ name, cost_price, selling_price }]);
-    if (!error) {
-      document.getElementById('addProductForm').reset();
-      loadProducts();
-    } else {
-      alert(error.message);
-    }
-  });
-
-  async function deleteProduct(id) {
-    if (!confirm('حذف هذا المنتج من المتجر؟')) return;
-    await db.from('products').delete().eq('id', id);
-    loadProducts();
-  }
-
-  // تشغيل الصفحة
-  loadProducts();
+  init();
 </script>
 </body>
 </html>
