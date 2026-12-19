@@ -6,150 +6,92 @@
   <title>Λ И G E Я — نظام إدارة الطلبات والأرباح والمنتجات</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
-      background: #090d16;
-      color: #f8fafc;
-      margin: 0;
-      min-height: 100vh;
-    }
-    .hidden { display: none !important; }
-    .num-font { font-family: 'Inter', 'Cairo', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-    .card {
-      background: #121927;
-      border: 1px solid #222e44;
-      border-radius: 16px;
-    }
-    .card-soft {
-      background: #0e1420;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-    }
-    .profit-glow {
-      background: linear-gradient(145deg, #0d211c 0%, #101927 65%, #0c121e 100%);
-      border: 1px solid rgba(34, 197, 94, 0.42);
-      box-shadow: 0 12px 35px rgba(16, 185, 129, 0.12), inset 0 1px 0 rgba(34, 197, 94, 0.2);
-    }
-    .badge-instock { background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
-    .badge-restock { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.38); }
-    .badge-soldout { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.38); }
-    .status-pill-active { background: #dc2626 !important; color: #fff !important; border-color: #ef4444 !important; }
-    input, select, textarea {
-      background: #090d16;
-      border: 1px solid #2d3b55;
-      color: #f8fafc;
-      border-radius: 8px;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: #ef4444; }
-    .custom-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
-    .custom-scroll::-webkit-scrollbar-track { background: #0c111c; border-radius: 99px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #29364f; border-radius: 99px; }
+    *{box-sizing:border-box}
+    body{font-family:'Cairo','Inter',system-ui,sans-serif;background:#090d16;color:#f8fafc;margin:0;min-height:100vh}
+    .hidden{display:none!important}
+    .num{font-family:'Inter','Cairo',sans-serif;font-variant-numeric:tabular-nums}
+    .card{background:#121927;border:1px solid #222e44;border-radius:16px}
+    .soft{background:#0e1420;border:1px solid #1e293b;border-radius:12px}
+    .profit-box{background:linear-gradient(145deg,#0d211c,#101927 65%,#0c121e);border:1px solid rgba(34,197,94,.42);box-shadow:0 12px 35px rgba(16,185,129,.12)}
+    .b-in{background:rgba(34,197,94,.14);color:#4ade80;border:1px solid rgba(34,197,94,.35)}
+    .b-re{background:rgba(245,158,11,.14);color:#fbbf24;border:1px solid rgba(245,158,11,.38)}
+    .b-so{background:rgba(239,68,68,.14);color:#f87171;border:1px solid rgba(239,68,68,.38)}
+    .pill-on{background:#dc2626!important;color:#fff!important;border-color:#ef4444!important}
+    input,select{background:#090d16;border:1px solid #2d3b55;color:#f8fafc;border-radius:8px;outline:none}
+    input:focus,select:focus{border-color:#ef4444}
   </style>
 </head>
 <body>
+<div id="toastWrap" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- إشعارات سريعة -->
-  <div id="toastWrap" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
-
-  <!-- شاشة الدخول الخاصة -->
-  <div id="loginView" class="min-h-screen flex items-center justify-center p-5">
-    <div class="card w-full max-w-sm p-8 shadow-2xl">
-      <h2 dir="ltr" class="text-2xl font-extrabold text-center tracking-[0.22em] text-white mb-1">Λ И G E Я</h2>
-      <p class="text-xs text-slate-400 text-center mb-6">نظام إدارة الطلبات والأرباح الخاص</p>
-      <form id="loginForm" class="space-y-3.5">
-        <input type="email" id="email" placeholder="البريد الإلكتروني" required dir="ltr" class="w-full px-3.5 py-3 text-sm">
-        <input type="password" id="password" placeholder="كلمة المرور" required dir="ltr" class="w-full px-3.5 py-3 text-sm">
-        <button type="submit" class="w-full py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition">
-          دخول للسيستم
-        </button>
-        <div id="errMsg" class="text-xs text-rose-400 text-center min-h-[18px]"></div>
-      </form>
-    </div>
+<div id="loginView" class="min-h-screen flex items-center justify-center p-5">
+  <div class="card w-full max-w-sm p-8 shadow-2xl">
+    <h2 dir="ltr" class="text-2xl font-extrabold text-center tracking-[0.22em] text-white mb-1">Λ И G E Я</h2>
+    <p class="text-xs text-slate-400 text-center mb-6">نظام إدارة الطلبات والأرباح الخاص</p>
+    <form id="loginForm" class="space-y-3.5">
+      <input type="email" id="email" placeholder="البريد الإلكتروني" required dir="ltr" class="w-full px-3.5 py-3 text-sm">
+      <input type="password" id="password" placeholder="كلمة المرور" required dir="ltr" class="w-full px-3.5 py-3 text-sm">
+      <button type="submit" class="w-full py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-sm">دخول للسيستم</button>
+      <div id="errMsg" class="text-xs text-rose-400 text-center min-h-[18px]"></div>
+    </form>
   </div>
+</div>
 
-  <!-- لوحة التحكم -->
-  <div id="adminView" class="hidden">
-    <header class="sticky top-0 z-30 bg-[#0d1320]/95 backdrop-blur border-b border-[#222e44]">
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-lg bg-red-600/20 border border-red-500/40 flex items-center justify-center font-extrabold text-red-400 shrink-0">Λ</div>
-          <div class="min-w-0">
-            <h1 dir="ltr" class="text-base sm:text-lg font-extrabold tracking-widest text-white whitespace-nowrap text-right">Λ И G E Я</h1>
-            <p class="text-[11px] text-slate-400 hidden sm:block">لوحة الإدارة والأرباح ومتابعة المنتجات</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="loadOrders()" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap">تحديث الطلبات</button>
-          <button type="button" onclick="exportCsv()" class="hidden sm:inline-flex px-3 py-2 rounded-lg bg-[#192338] hover:bg-[#24324f] border border-[#2c3b57] text-slate-100 text-xs sm:text-sm font-semibold transition whitespace-nowrap">تصدير CSV</button>
-          <button type="button" onclick="logout()" class="px-3 py-2 rounded-lg bg-[#334155] hover:bg-red-600 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap">تسجيل خروج</button>
-        </div>
+<div id="adminView" class="hidden">
+  <header class="sticky top-0 z-30 bg-[#0d1320]/95 backdrop-blur border-b border-[#222e44]">
+    <div class="max-w-[1400px] mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-red-600/20 border border-red-500/40 flex items-center justify-center font-extrabold text-red-400">Λ</div>
+        <h1 dir="ltr" class="text-base sm:text-lg font-extrabold tracking-widest text-white">Λ И G E Я</h1>
       </div>
-    </header>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="loadOrders()" class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold">تحديث الطلبات</button>
+        <button type="button" onclick="exportCsv()" class="hidden sm:inline-flex px-3 py-2 rounded-lg bg-[#192338] hover:bg-[#24324f] border border-[#2c3b57] text-slate-100 text-xs sm:text-sm font-semibold">تصدير CSV</button>
+        <button type="button" onclick="logout()" class="px-3 py-2 rounded-lg bg-[#334155] hover:bg-red-600 text-white text-xs sm:text-sm font-bold">خروج</button>
+      </div>
+    </div>
+  </header>
 
-    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
-
-      <!-- الصف العلوي: dir="ltr" عشان مربع صافي الربح يفضل فوق على الشمال دايماً -->
-      <section dir="ltr" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-
-        <!-- مربع صافي الربح (على الشمال) -->
-        <div dir="rtl" class="lg:col-span-4 profit-glow rounded-2xl p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-full">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                صافي الربح الكلي
-              </span>
-              <span id="profitMargin" class="num-font text-xs font-bold text-emerald-200 bg-slate-900/70 border border-emerald-500/25 px-2.5 py-1 rounded-full">هامش 0%</span>
-            </div>
-            <div id="totalProfit" class="num-font text-4xl sm:text-5xl font-extrabold text-emerald-400 tracking-tight mt-2">0 ج</div>
-            <p class="text-xs text-slate-300 mt-1.5">إجمالي الربح من كل الطلبات غير الملغاة</p>
+  <main class="max-w-[1400px] mx-auto px-4 py-5 space-y-5">
+    <div id="ordersPage" class="space-y-5">
+      <section dir="ltr" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div dir="rtl" class="profit-box rounded-2xl p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-full">● صافي الربح الكلي</span>
+            <span id="profitMargin" class="num text-xs font-bold text-emerald-200 bg-slate-900/70 px-2.5 py-1 rounded-full">هامش 0%</span>
           </div>
+          <div id="totalProfit" class="num text-4xl font-extrabold text-emerald-400">0 ج</div>
+          <p class="text-[11px] text-slate-300 mt-1">من كل الطلبات غير الملغاة</p>
+        </div>
 
-          <div class="grid grid-cols-3 gap-2.5 mt-5 pt-4 border-t border-emerald-500/20">
-            <div class="bg-[#09111a]/80 border border-[#1f3330] rounded-xl p-2.5">
-              <div class="text-[11px] text-slate-400">المبيعات</div>
-              <div id="totalSales" class="num-font text-sm sm:text-base font-bold text-white mt-0.5">0 ج</div>
-            </div>
-            <div class="bg-[#09111a]/80 border border-[#1f3330] rounded-xl p-2.5">
-              <div class="text-[11px] text-slate-400">التكلفة</div>
-              <div id="totalCost" class="num-font text-sm sm:text-base font-bold text-rose-300 mt-0.5">0 ج</div>
-            </div>
-            <div class="bg-[#09111a]/80 border border-[#1f3330] rounded-xl p-2.5">
-              <div class="text-[11px] text-slate-400">الطلبات</div>
-              <div id="totalOrders" class="num-font text-sm sm:text-base font-bold text-sky-300 mt-0.5">0</div>
-            </div>
+        <div dir="rtl" class="card p-5 flex flex-col justify-between">
+          <h3 class="text-xs font-bold text-slate-300 mb-3">ملخص المبيعات والطلبات</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="soft p-2.5"><div class="text-[11px] text-slate-400">المبيعات</div><div id="totalSales" class="num text-sm font-bold text-white mt-0.5">0 ج</div></div>
+            <div class="soft p-2.5"><div class="text-[11px] text-slate-400">التكلفة</div><div id="totalCost" class="num text-sm font-bold text-rose-300 mt-0.5">0 ج</div></div>
+            <div class="soft p-2.5"><div class="text-[11px] text-slate-400">الطلبات</div><div id="totalOrders" class="num text-sm font-bold text-sky-300 mt-0.5">0</div></div>
           </div>
         </div>
 
-        <!-- أسعار المنتجات وحالتها على الموقع (جنب صافي الربح) -->
-        <div dir="rtl" class="lg:col-span-8 card p-4 sm:p-5 flex flex-col">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
-            <div>
-              <h2 class="text-base font-extrabold text-white">أسعار المنتجات وحالتها على <span dir="ltr" class="num-font text-slate-300">anger-wear.online</span></h2>
-              <p class="text-xs text-slate-400 mt-0.5">اضغط على أي منتج لتعديل سعره أو تغيير حالته (متوفر / ريستوك / سولد أوت)</p>
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button type="button" data-pfilter="all" class="pfilter-btn status-pill-active px-2.5 py-1 rounded-lg border border-[#2d3b55] bg-[#0e1420] text-xs font-bold">الكل (<span id="countAll">0</span>)</button>
-              <button type="button" data-pfilter="instock" class="pfilter-btn px-2.5 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-bold">متوفر (<span id="countInstock">0</span>)</button>
-              <button type="button" data-pfilter="restock" class="pfilter-btn px-2.5 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-bold">ريستوك (<span id="countRestock">0</span>)</button>
-              <button type="button" data-pfilter="soldout" class="pfilter-btn px-2.5 py-1 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs font-bold">سولد أوت (<span id="countSoldout">0</span>)</button>
-            </div>
+        <button dir="rtl" type="button" onclick="showProductsPage()" class="card hover:border-red-500/60 hover:bg-[#172033] transition p-5 text-right flex flex-col justify-between w-full">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-sm font-extrabold text-white">بيانات المنتجات</span>
+            <span class="text-xs font-bold text-sky-300 bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 rounded-full">دخول ←</span>
           </div>
-
-          <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-[360px] overflow-y-auto custom-scroll pl-1"></div>
-        </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 w-full">
+            <div class="b-in rounded-lg px-2 py-1.5 text-center"><div class="num text-sm font-extrabold" id="mIn">0</div><div class="text-[10px] font-bold">متوفر</div></div>
+            <div class="b-re rounded-lg px-2 py-1.5 text-center"><div class="num text-sm font-extrabold" id="mRe">0</div><div class="text-[10px] font-bold">ريستوك</div></div>
+            <div class="b-so rounded-lg px-2 py-1.5 text-center"><div class="num text-sm font-extrabold" id="mSo">0</div><div class="text-[10px] font-bold">سولد أوت</div></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">اضغط لعرض وتعديل الأسعار والتكلفة والحالة</p>
+        </button>
       </section>
 
-      <!-- جدول الطلبات -->
       <section class="card p-4 sm:p-5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-          <h3 class="text-base font-extrabold text-white">أوردرات موقع <span dir="ltr" class="num-font text-slate-300">anger-wear.online</span></h3>
+          <h3 class="text-base font-extrabold text-white">أوردرات موقع <span dir="ltr" class="num text-slate-300">anger-wear.online</span></h3>
           <div class="flex flex-wrap items-center gap-2">
             <input id="orderSearch" type="text" placeholder="بحث بالاسم، الموبايل، أو المنتج..." class="px-3 py-2 text-xs sm:text-sm w-full sm:w-56">
             <select id="orderStatusFilter" class="px-3 py-2 text-xs sm:text-sm">
@@ -162,433 +104,212 @@
             </select>
           </div>
         </div>
-
-        <div class="overflow-x-auto custom-scroll">
-          <table class="w-full text-sm text-right border-collapse min-w-[980px]">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right border-collapse min-w-[960px]">
             <thead>
               <tr class="bg-[#182235] text-slate-300 text-xs">
-                <th class="p-3 rounded-tr-lg font-bold">#</th>
-                <th class="p-3 font-bold">التاريخ</th>
-                <th class="p-3 font-bold">بيانات العميل</th>
-                <th class="p-3 font-bold">تفاصيل الأوردر والمقاسات</th>
-                <th class="p-3 font-bold">تمن البرودكت الأصلي</th>
-                <th class="p-3 font-bold">سعر الموقع</th>
-                <th class="p-3 font-bold">السعر بعد التعديل</th>
-                <th class="p-3 font-bold">صافي الربح</th>
-                <th class="p-3 font-bold">الحالة</th>
-                <th class="p-3 rounded-tl-lg font-bold text-center">حفظ / حذف</th>
+                <th class="p-3">#</th><th class="p-3">التاريخ</th><th class="p-3">بيانات العميل</th><th class="p-3">التفاصيل والمقاسات</th>
+                <th class="p-3">التكلفة الأصلية</th><th class="p-3">سعر الموقع</th><th class="p-3">السعر النهائي</th><th class="p-3">صافي الربح</th><th class="p-3">الحالة</th><th class="p-3 text-center">إجراءات</th>
               </tr>
             </thead>
             <tbody id="ordersTable" class="divide-y divide-[#1e293b]"></tbody>
           </table>
         </div>
-        <div id="ordersEmptyState" class="hidden py-10 text-center text-slate-400 text-sm">لا توجد طلبات مطابقة للبحث.</div>
+        <div id="ordersEmpty" class="hidden py-8 text-center text-slate-400 text-sm">لا توجد طلبات مطابقة للبحث.</div>
       </section>
+    </div>
 
-    </main>
-  </div>
-
-  <!-- نافذة تعديل منتج -->
-  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="card w-full max-w-md p-5">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-extrabold text-white">تعديل المنتج</h3>
-        <button type="button" onclick="closeModal('productModal')" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <form id="productForm" class="space-y-3.5">
-        <input type="hidden" id="editProdId">
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">اسم المنتج</label>
-          <input id="editProdName" type="text" required class="w-full px-3 py-2 text-sm">
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+    <div id="productsPage" class="hidden space-y-4">
+      <div class="card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="showOrdersPage()" class="px-3 py-2 rounded-lg bg-[#1e293b] hover:bg-[#334155] text-white text-xs sm:text-sm font-bold">→ رجوع للطلبات والأرباح</button>
           <div>
-            <label class="block text-xs text-slate-300 mb-1">السعر الحالي (ج)</label>
-            <input id="editProdPrice" type="number" step="1" min="0" required class="w-full px-3 py-2 text-sm num-font">
-          </div>
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">السعر قبل الخصم (ج)</label>
-            <input id="editProdOldPrice" type="number" step="1" min="0" required class="w-full px-3 py-2 text-sm num-font">
+            <h2 class="text-base font-extrabold text-white">أسعار المنتجات والتكلفة وحالتها</h2>
+            <p class="text-xs text-slate-400">اضغط على أي منتج للتعديل</p>
           </div>
         </div>
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">الحالة على الموقع</label>
-          <select id="editProdStatus" class="w-full px-3 py-2 text-sm">
-            <option value="instock">متوفر (IN STOCK)</option>
-            <option value="restock">ريستوك (RESTOCKING)</option>
-            <option value="soldout">سولد أوت (SOLD OUT)</option>
-          </select>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-f="all" class="pf pill-on px-2.5 py-1.5 rounded-lg border border-[#2d3b55] bg-[#0e1420] text-xs font-bold">الكل (<span id="cAll">0</span>)</button>
+          <button type="button" data-f="instock" class="pf px-2.5 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-bold">متوفر (<span id="cIn">0</span>)</button>
+          <button type="button" data-f="restock" class="pf px-2.5 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-bold">ريستوك (<span id="cRe">0</span>)</button>
+          <button type="button" data-f="soldout" class="pf px-2.5 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs font-bold">سولد أوت (<span id="cSo">0</span>)</button>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('productModal')" class="px-4 py-2 rounded-lg bg-[#1e293b] text-sm font-semibold">إلغاء</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">حفظ التعديل</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- نافذة تأكيد الحذف -->
-  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="card w-full max-w-sm p-5">
-      <h3 class="text-base font-extrabold text-white mb-2">تأكيد حذف الطلب</h3>
-      <p class="text-sm text-slate-300 mb-5">هل أنت متأكد من حذف الطلب رقم <span id="delOrderIdLabel" class="font-bold text-rose-400 num-font"></span>؟</p>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('deleteModal')" class="px-4 py-2 rounded-lg bg-[#1e293b] text-sm font-semibold">إلغاء</button>
-        <button type="button" onclick="confirmDeleteOrder()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">حذف نهائي</button>
       </div>
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5"></div>
+    </div>
+  </main>
+</div>
+
+<div id="productModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+  <div class="card w-full max-w-md p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-base font-extrabold text-white">تعديل المنتج</h3>
+      <button type="button" onclick="closeModal('productModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+    </div>
+    <form id="productForm" class="space-y-3">
+      <input type="hidden" id="eId">
+      <div><label class="block text-xs text-slate-300 mb-1">اسم المنتج</label><input id="eName" type="text" required class="w-full px-3 py-2 text-sm"></div>
+      <div class="grid grid-cols-3 gap-2">
+        <div><label class="block text-xs text-slate-300 mb-1">سعر البيع</label><input id="ePrice" type="number" min="0" required class="w-full px-2.5 py-2 text-sm num"></div>
+        <div><label class="block text-xs text-slate-300 mb-1">التكلفة</label><input id="eCost" type="number" min="0" required class="w-full px-2.5 py-2 text-sm num"></div>
+        <div><label class="block text-xs text-slate-300 mb-1">قبل الخصم</label><input id="eOld" type="number" min="0" required class="w-full px-2.5 py-2 text-sm num"></div>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">الحالة على الموقع</label>
+        <select id="eStatus" class="w-full px-3 py-2 text-sm">
+          <option value="instock">متوفر (IN STOCK)</option>
+          <option value="restock">ريستوك (RESTOCKING)</option>
+          <option value="soldout">سولد أوت (SOLD OUT)</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('productModal')" class="px-4 py-2 rounded-lg bg-[#1e293b] text-sm font-semibold">إلغاء</button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+  <div class="card w-full max-w-sm p-5">
+    <h3 class="text-base font-extrabold text-white mb-2">تأكيد حذف الطلب</h3>
+    <p class="text-sm text-slate-300 mb-5">هل أنت متأكد من حذف الطلب <span id="delId" class="font-bold text-rose-400 num"></span>؟</p>
+    <div class="flex justify-end gap-2">
+      <button type="button" onclick="closeModal('deleteModal')" class="px-4 py-2 rounded-lg bg-[#1e293b] text-sm font-semibold">إلغاء</button>
+      <button type="button" onclick="confirmDelete()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">حذف نهائي</button>
     </div>
   </div>
+</div>
 
 <script>
-  const SUPABASE_URL = 'https://rsxuwmcxoycmbvokvcyx.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_Ho-beZPA_drVhgHp0tX_RQ_DSp0sqmC';
-  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = supabase.createClient('https://rsxuwmcxoycmbvokvcyx.supabase.co','sb_publishable_Ho-beZPA_drVhgHp0tX_RQ_DSp0sqmC');
+const DEFAULT_PRODUCTS = [
+  {id:'zipup-boxy',name:'zip-up Boxy Fit',cat:'هودي',price:700,old:1050,cost:570,status:'instock'},
+  {id:'boxy-hoodie',name:'Boxy Fit Hoodie',cat:'هودي',price:650,old:970,cost:470,status:'restock'},
+  {id:'boxy-round',name:'راوند بوكس فيت',cat:'راوند',price:600,old:600,cost:430,status:'instock'},
+  {id:'anger-suit-1',name:'Anger Suit (Edition 1)',cat:'سوت',price:1200,old:2250,cost:900,status:'soldout'},
+  {id:'anger-suit-2',name:'Anger Suit (Edition 2)',cat:'سوت',price:1200,old:2250,cost:900,status:'soldout'},
+  {id:'pants-1',name:'Balloon Fit Pants (Color 1)',cat:'بناطيل',price:600,old:890,cost:450,status:'instock'},
+  {id:'pants-2',name:'Balloon Fit Pants (Color 2)',cat:'بناطيل',price:600,old:890,cost:450,status:'restock'},
+  {id:'comp-01',name:'Anger COMPRESSION DROP 01',cat:'كومبريشن',price:350,old:550,cost:200,status:'restock'},
+  {id:'comp-02',name:'Anger COMPRESSION DROP 02',cat:'كومبريشن',price:350,old:550,cost:200,status:'restock'},
+  {id:'comp-03',name:'BAT MAN COMPRESSION DROP 03',cat:'كومبريشن',price:350,old:550,cost:200,status:'restock'},
+  {id:'comp-04',name:'BAT MAN COMPRESSION DROP 04',cat:'كومبريشن',price:350,old:550,cost:200,status:'restock'}
+];
+const ST = {instock:{l:'متوفر',c:'b-in'},restock:{l:'ريستوك',c:'b-re'},soldout:{l:'سولد أوت',c:'b-so'}};
+let orders=[], products=loadP(), pFilter='all', delId=null;
 
-  // بيانات المنتجات الحالية من anger-wear.online
-  const DEFAULT_PRODUCTS = [
-    { id: 'zipup-boxy', name: 'zip-up Boxy Fit', category: 'هودي', price: 700, oldPrice: 1050, status: 'instock' },
-    { id: 'boxy-hoodie', name: 'Boxy Fit Hoodie', category: 'هودي', price: 650, oldPrice: 970, status: 'restock' },
-    { id: 'anger-suit-1', name: 'Anger Suit (Edition 1)', category: 'سوت', price: 1200, oldPrice: 2250, status: 'soldout' },
-    { id: 'anger-suit-2', name: 'Anger Suit (Edition 2)', category: 'سوت', price: 1200, oldPrice: 2250, status: 'soldout' },
-    { id: 'balloon-pants-1', name: 'Balloon Fit Pants (Color 1)', category: 'بناطيل', price: 600, oldPrice: 890, status: 'instock' },
-    { id: 'balloon-pants-2', name: 'Balloon Fit Pants (Color 2)', category: 'بناطيل', price: 600, oldPrice: 890, status: 'restock' },
-    { id: 'comp-01', name: 'Anger COMPRESSION DROP 01', category: 'كومبريشن', price: 350, oldPrice: 550, status: 'restock' },
-    { id: 'comp-02', name: 'Anger COMPRESSION DROP 02', category: 'كومبريشن', price: 350, oldPrice: 550, status: 'restock' },
-    { id: 'comp-03', name: 'BAT MAN COMPRESSION DROP 03', category: 'كومبريشن', price: 350, oldPrice: 550, status: 'restock' },
-    { id: 'comp-04', name: 'BAT MAN COMPRESSION DROP 04', category: 'كومبريشن', price: 350, oldPrice: 550, status: 'restock' }
-  ];
+function loadP(){try{const x=JSON.parse(localStorage.getItem('anger_products_v3'));if(Array.isArray(x)&&x.length)return x;}catch(e){}return DEFAULT_PRODUCTS.map(p=>({...p}));}
+function saveP(){try{localStorage.setItem('anger_products_v3',JSON.stringify(products));}catch(e){}}
+function money(n){return (Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ج';}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function toast(m,t='i'){const w=document.getElementById('toastWrap'),d=document.createElement('div');d.className=`pointer-events-auto border rounded-xl px-3.5 py-2.5 text-xs font-semibold shadow-xl ${t==='s'?'bg-emerald-950 border-emerald-500/40 text-emerald-200':t==='e'?'bg-rose-950 border-rose-500/40 text-rose-200':'bg-[#151e30] border-[#334155] text-slate-100'}`;d.textContent=m;w.appendChild(d);setTimeout(()=>d.remove(),3000);}
+function openModal(id){document.getElementById(id).classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+function showProductsPage(){document.getElementById('ordersPage').classList.add('hidden');document.getElementById('productsPage').classList.remove('hidden');renderP();}
+function showOrdersPage(){document.getElementById('productsPage').classList.add('hidden');document.getElementById('ordersPage').classList.remove('hidden');renderP();}
 
-  const STATUS_META = {
-    instock: { label: 'متوفر', cls: 'badge-instock', dot: 'bg-emerald-400' },
-    restock: { label: 'ريستوك', cls: 'badge-restock', dot: 'bg-amber-400' },
-    soldout: { label: 'سولد أوت', cls: 'badge-soldout', dot: 'bg-rose-400' }
-  };
+function renderP(){
+  const ci=products.filter(p=>p.status==='instock').length,cr=products.filter(p=>p.status==='restock').length,cs=products.filter(p=>p.status==='soldout').length;
+  mIn.textContent=cIn.textContent=ci; mRe.textContent=cRe.textContent=cr; mSo.textContent=cSo.textContent=cs; cAll.textContent=products.length;
+  document.querySelectorAll('.pf').forEach(b=>b.classList.toggle('pill-on',b.dataset.f===pFilter));
+  const list=pFilter==='all'?products:products.filter(p=>p.status===pFilter);
+  productsGrid.innerHTML=list.map(p=>{
+    const s=ST[p.status]||ST.instock, up=(Number(p.price)||0)-(Number(p.cost)||0);
+    return `<button type="button" onclick="editP('${esc(p.id)}')" class="text-right card hover:border-slate-500 p-4 transition flex flex-col justify-between gap-3 w-full">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0"><div class="text-[11px] font-bold text-slate-400">${esc(p.cat)}</div><div dir="ltr" class="text-right text-sm font-bold text-white mt-0.5">${esc(p.name)}</div></div>
+        <span class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${s.c}">${s.l}</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 pt-3 border-t border-[#1e293b]">
+        <div><div class="text-[10px] text-slate-400">سعر البيع</div><div class="num text-sm font-extrabold text-white">${money(p.price)}</div></div>
+        <div><div class="text-[10px] text-slate-400">التكلفة</div><div class="num text-sm font-bold text-rose-300">${money(p.cost)}</div></div>
+        <div><div class="text-[10px] text-slate-400">صافي الربح</div><div class="num text-sm font-extrabold ${up>=0?'text-emerald-400':'text-rose-400'}">${money(up)}</div></div>
+      </div></button>`;
+  }).join('');
+}
 
-  let allOrders = [];
-  let products = loadProducts();
-  let productFilter = 'all';
-  let pendingDeleteId = null;
+function editP(id){const p=products.find(x=>x.id===id);if(!p)return;eId.value=p.id;eName.value=p.name;ePrice.value=p.price;eCost.value=p.cost;eOld.value=p.old;eStatus.value=p.status;openModal('productModal');}
 
-  function loadProducts() {
-    try {
-      const saved = localStorage.getItem('anger_products_v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return DEFAULT_PRODUCTS.map(p => ({ ...p }));
-  }
+async function init(){
+  const {data:{session}}=await db.auth.getSession();
+  loginView.classList.toggle('hidden',!!session);
+  adminView.classList.toggle('hidden',!session);
+  if(session){renderP();loadOrders();}
+}
+loginForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const {error}=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+  errMsg.innerText=error?'بيانات الدخول غير صحيحة!':'';
+  if(!error)init();
+});
+async function logout(){await db.auth.signOut();init();}
 
-  function saveProducts() {
-    try { localStorage.setItem('anger_products_v1', JSON.stringify(products)); } catch (e) {}
-  }
+async function loadOrders(){
+  const {data,error}=await db.from('orders').select('*').order('id',{ascending:false});
+  if(error)return toast('خطأ: '+error.message,'e');
+  orders=data||[]; renderO();
+}
+function renderO(){
+  let sales=0,cost=0,prof=0;
+  orders.forEach(o=>{if(o.status!=='ملغي'){const fp=Number(o.final_price)||0,oc=Number(o.original_cost)||0;sales+=fp;cost+=oc;prof+=(o.net_profit!=null)?Number(o.net_profit):(fp-oc);}});
+  totalOrders.innerText=orders.length; totalSales.innerText=money(sales); totalCost.innerText=money(cost);
+  totalProfit.innerText=money(prof); totalProfit.className=`num text-4xl font-extrabold ${prof>=0?'text-emerald-400':'text-rose-400'}`;
+  profitMargin.innerText=`هامش ${sales>0?Math.round(prof/sales*100):0}%`;
 
-  function fmtMoney(n) {
-    return (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج';
-  }
+  const q=orderSearch.value.trim().toLowerCase(), sf=orderStatusFilter.value;
+  const f=orders.filter(o=>(sf==='all'||o.status===sf)&&(!q||[o.id,o.customer_name,o.phone,o.alt_phone,o.address,o.items_details].some(v=>String(v||'').toLowerCase().includes(q))));
+  ordersEmpty.classList.toggle('hidden',f.length>0);
+  ordersTable.innerHTML=f.map(o=>{
+    const dt=o.created_at?new Date(o.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}):'—';
+    const rp=(o.net_profit!=null)?Number(o.net_profit):((Number(o.final_price)||0)-(Number(o.original_cost)||0));
+    return `<tr class="hover:bg-[#161f31] align-top">
+      <td class="p-3 num font-bold text-slate-300">${o.id}</td>
+      <td class="p-3 whitespace-nowrap text-[11px] text-slate-400">${esc(dt)}</td>
+      <td class="p-3"><strong class="text-white">${esc(o.customer_name)}</strong><br><span class="text-xs text-slate-300 num">${esc(o.phone)}</span>${o.alt_phone?`<br><span class="text-xs text-slate-400 num">${esc(o.alt_phone)}</span>`:''}<br><small class="text-slate-400">${esc(o.address)}</small></td>
+      <td class="p-3"><div class="whitespace-pre-wrap text-xs text-slate-200 max-w-[230px]">${esc(o.items_details)}</div></td>
+      <td class="p-3"><input type="number" step="0.01" class="num w-24 px-2 py-1.5 text-xs font-bold" id="cost-${o.id}" value="${Number(o.original_cost)||0}"></td>
+      <td class="p-3 num text-slate-300 font-semibold whitespace-nowrap">${money(o.website_price)}</td>
+      <td class="p-3"><input type="number" step="0.01" class="num w-24 px-2 py-1.5 text-xs font-bold" id="price-${o.id}" value="${Number(o.final_price)||0}"></td>
+      <td class="p-3 num font-extrabold whitespace-nowrap ${rp>=0?'text-emerald-400':'text-rose-400'}" id="pc-${o.id}">${money(rp)}</td>
+      <td class="p-3"><select class="px-2 py-1.5 text-xs font-semibold" id="st-${o.id}">${['جديد','تم التأكيد','تم الشحن','تم التسليم','ملغي'].map(x=>`<option value="${x}" ${o.status===x?'selected':''}>${x}</option>`).join('')}</select></td>
+      <td class="p-3"><div class="flex flex-col gap-1.5 min-w-[70px]"><button type="button" onclick="saveO(${o.id})" class="py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">حفظ</button><button type="button" onclick="askDel(${o.id})" class="py-1.5 rounded-lg bg-rose-950 hover:bg-rose-800 border border-rose-500/30 text-rose-200 text-xs font-semibold">حذف</button></div></td>
+    </tr>`;
+  }).join('');
+}
 
-  function escapeHtml(str) {
-    return String(str ?? '').replace(/[&<>"']/g, m => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
-  }
+async function saveO(id){
+  const oc=parseFloat(document.getElementById(`cost-${id}`).value)||0, fp=parseFloat(document.getElementById(`price-${id}`).value)||0, st=document.getElementById(`st-${id}`).value;
+  const {error}=await db.from('orders').update({original_cost:oc,final_price:fp,status:st}).eq('id',id);
+  if(!error){toast(`تم حفظ الطلب #${id}`,'s');loadOrders();}else toast('خطأ: '+error.message,'e');
+}
+function askDel(id){delId=id;delIdEl=document.getElementById('delId');delIdEl.innerText='#'+id;openModal('deleteModal');}
+async function confirmDelete(){
+  if(delId===null)return;
+  const {error}=await db.from('orders').delete().eq('id',delId);
+  closeModal('deleteModal');
+  if(!error){toast(`تم حذف الطلب #${delId}`);delId=null;loadOrders();}else toast('خطأ: '+error.message,'e');
+}
+function exportCsv(){
+  const h=['ID','التاريخ','العميل','الموبايل','العنوان','التفاصيل','التكلفة','سعر الموقع','السعر النهائي','صافي الربح','الحالة'];
+  const r=orders.map(o=>[o.id,o.created_at||'',`"${String(o.customer_name||'').replace(/"/g,'""')}"`,`"${String(o.phone||'').replace(/"/g,'""')}"`,`"${String(o.address||'').replace(/"/g,'""')}"`,`"${String(o.items_details||'').replace(/\n/g,' | ').replace(/"/g,'""')}"`,o.original_cost||0,o.website_price||0,o.final_price||0,(Number(o.final_price)||0)-(Number(o.original_cost)||0),`"${String(o.status||'').replace(/"/g,'""')}"`]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+[h.join(','),...r.map(x=>x.join(','))].join('\n')],{type:'text/csv;charset=utf-8;'}));a.download='anger_orders.csv';a.click();toast('تم تصدير CSV','s');
+}
 
-  function showToast(msg, type = 'info') {
-    const wrap = document.getElementById('toastWrap');
-    const el = document.createElement('div');
-    const colors = {
-      success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-      error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
-      info: 'bg-[#151e30]/95 border-[#334155] text-slate-100'
-    };
-    el.className = `pointer-events-auto border rounded-xl px-3.5 py-2.5 text-xs font-semibold shadow-xl ${colors[type] || colors.info}`;
-    el.textContent = msg;
-    wrap.appendChild(el);
-    setTimeout(() => el.remove(), 3200);
-  }
-
-  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-  function renderProducts() {
-    document.getElementById('countAll').textContent = products.length;
-    document.getElementById('countInstock').textContent = products.filter(p => p.status === 'instock').length;
-    document.getElementById('countRestock').textContent = products.filter(p => p.status === 'restock').length;
-    document.getElementById('countSoldout').textContent = products.filter(p => p.status === 'soldout').length;
-
-    document.querySelectorAll('.pfilter-btn').forEach(btn => {
-      btn.classList.toggle('status-pill-active', btn.dataset.pfilter === productFilter);
-    });
-
-    const filtered = productFilter === 'all' ? products : products.filter(p => p.status === productFilter);
-    document.getElementById('productsGrid').innerHTML = filtered.map(p => {
-      const meta = STATUS_META[p.status] || STATUS_META.instock;
-      return `
-        <button type="button" onclick="openEditProduct('${escapeHtml(p.id)}')"
-          class="text-right card-soft hover:border-slate-500 p-3 transition flex flex-col justify-between gap-2 w-full">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-[10px] font-bold text-slate-400">${escapeHtml(p.category)}</div>
-              <div dir="ltr" class="text-right text-xs font-bold text-white leading-snug mt-0.5">${escapeHtml(p.name)}</div>
-            </div>
-            <span class="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.cls}">
-              <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
-              ${meta.label}
-            </span>
-          </div>
-          <div class="flex items-baseline gap-1.5 pt-1 border-t border-[#1e293b]">
-            <span class="num-font text-sm font-extrabold text-white">${fmtMoney(p.price)}</span>
-            ${p.oldPrice > p.price ? `<span class="num-font text-[10px] text-slate-500 line-through">${fmtMoney(p.oldPrice)}</span>` : ''}
-          </div>
-        </button>
-      `;
-    }).join('');
-  }
-
-  function openEditProduct(id) {
-    const p = products.find(x => x.id === id);
-    if (!p) return;
-    document.getElementById('editProdId').value = p.id;
-    document.getElementById('editProdName').value = p.name;
-    document.getElementById('editProdPrice').value = p.price;
-    document.getElementById('editProdOldPrice').value = p.oldPrice;
-    document.getElementById('editProdStatus').value = p.status;
-    openModal('productModal');
-  }
-
-  async function init() {
-    const { data: { session } } = await db.auth.getSession();
-    if (session) {
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('adminView').classList.remove('hidden');
-      renderProducts();
-      loadOrders();
-    } else {
-      document.getElementById('loginView').classList.remove('hidden');
-      document.getElementById('adminView').classList.add('hidden');
-    }
-  }
-
-  document.getElementById('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    const { error } = await db.auth.signInWithPassword({ email, password });
-    if (error) {
-      document.getElementById('errMsg').innerText = 'بيانات الدخول غير صحيحة!';
-    } else {
-      document.getElementById('errMsg').innerText = '';
-      init();
-    }
-  });
-
-  async function logout() {
-    await db.auth.signOut();
-    init();
-  }
-
-  async function loadOrders() {
-    const { data, error } = await db.from('orders').select('*').order('id', { ascending: false });
-    if (error) {
-      showToast('خطأ في تحميل الطلبات: ' + error.message, 'error');
-      return;
-    }
-    allOrders = data || [];
-    renderOrders();
-  }
-
-  function renderOrders() {
-    let sales = 0, cost = 0, profit = 0;
-    allOrders.forEach(o => {
-      if (o.status !== 'ملغي') {
-        const finalP = Number(o.final_price) || 0;
-        const origC = Number(o.original_cost) || 0;
-        sales += finalP;
-        cost += origC;
-        profit += (o.net_profit !== undefined && o.net_profit !== null) ? Number(o.net_profit) : (finalP - origC);
-      }
-    });
-
-    const margin = sales > 0 ? Math.round((profit / sales) * 100) : 0;
-    document.getElementById('totalOrders').innerText = allOrders.length;
-    document.getElementById('totalSales').innerText = fmtMoney(sales);
-    document.getElementById('totalCost').innerText = fmtMoney(cost);
-    const profEl = document.getElementById('totalProfit');
-    profEl.innerText = fmtMoney(profit);
-    profEl.className = `num-font text-4xl sm:text-5xl font-extrabold tracking-tight mt-2 ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-    document.getElementById('profitMargin').innerText = `هامش ${margin}%`;
-
-    const q = document.getElementById('orderSearch').value.trim().toLowerCase();
-    const st = document.getElementById('orderStatusFilter').value;
-    const filtered = allOrders.filter(o => {
-      if (st !== 'all' && o.status !== st) return false;
-      if (!q) return true;
-      return [o.id, o.customer_name, o.phone, o.alt_phone, o.address, o.items_details]
-        .some(v => String(v || '').toLowerCase().includes(q));
-    });
-
-    const tbody = document.getElementById('ordersTable');
-    const empty = document.getElementById('ordersEmptyState');
-    if (filtered.length === 0) {
-      tbody.innerHTML = '';
-      empty.classList.remove('hidden');
-      return;
-    }
-    empty.classList.add('hidden');
-
-    tbody.innerHTML = filtered.map(o => {
-      const dateStr = o.created_at
-        ? new Date(o.created_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' })
-        : '—';
-      const rowProfit = (o.net_profit !== undefined && o.net_profit !== null)
-        ? Number(o.net_profit)
-        : ((Number(o.final_price) || 0) - (Number(o.original_cost) || 0));
-      const profitCls = rowProfit >= 0 ? 'text-emerald-400' : 'text-rose-400';
-
-      return `
-        <tr class="hover:bg-[#161f31] transition align-top">
-          <td class="p-3 num-font font-bold text-slate-300">${o.id}</td>
-          <td class="p-3 whitespace-nowrap text-[11px] text-slate-400">${escapeHtml(dateStr)}</td>
-          <td class="p-3">
-            <strong class="text-white">${escapeHtml(o.customer_name)}</strong><br>
-            <span class="text-xs text-slate-300 num-font">${escapeHtml(o.phone)}</span><br>
-            ${o.alt_phone ? `<span class="text-xs text-slate-400 num-font">${escapeHtml(o.alt_phone)}</span><br>` : ''}
-            <small class="text-slate-400">${escapeHtml(o.address)}</small>
-          </td>
-          <td class="p-3"><div class="whitespace-pre-wrap text-xs text-slate-200 max-w-[230px]">${escapeHtml(o.items_details)}</div></td>
-          <td class="p-3"><input type="number" step="0.01" class="num-font w-24 px-2 py-1.5 text-xs font-bold" id="cost-${o.id}" value="${Number(o.original_cost) || 0}"></td>
-          <td class="p-3 num-font text-slate-300 font-semibold whitespace-nowrap">${fmtMoney(o.website_price)}</td>
-          <td class="p-3"><input type="number" step="0.01" class="num-font w-24 px-2 py-1.5 text-xs font-bold" id="price-${o.id}" value="${Number(o.final_price) || 0}"></td>
-          <td class="p-3 num-font font-extrabold whitespace-nowrap ${profitCls}" id="profit-cell-${o.id}">${fmtMoney(rowProfit)}</td>
-          <td class="p-3">
-            <select class="px-2 py-1.5 text-xs font-semibold" id="status-${o.id}">
-              <option value="جديد" ${o.status === 'جديد' ? 'selected' : ''}>جديد</option>
-              <option value="تم التأكيد" ${o.status === 'تم التأكيد' ? 'selected' : ''}>تم التأكيد</option>
-              <option value="تم الشحن" ${o.status === 'تم الشحن' ? 'selected' : ''}>تم الشحن</option>
-              <option value="تم التسليم" ${o.status === 'تم التسليم' ? 'selected' : ''}>تم التسليم</option>
-              <option value="ملغي" ${o.status === 'ملغي' ? 'selected' : ''}>ملغي</option>
-            </select>
-          </td>
-          <td class="p-3">
-            <div class="flex flex-col gap-1.5 min-w-[74px]">
-              <button type="button" onclick="updateOrder(${o.id})" class="w-full py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">حفظ</button>
-              <button type="button" onclick="askDeleteOrder(${o.id})" class="w-full py-1.5 px-2.5 rounded-lg bg-rose-950/90 hover:bg-rose-800 border border-rose-500/30 text-rose-200 text-xs font-semibold">حذف</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  async function updateOrder(id) {
-    const newCost = parseFloat(document.getElementById(`cost-${id}`).value) || 0;
-    const newPrice = parseFloat(document.getElementById(`price-${id}`).value) || 0;
-    const newStatus = document.getElementById(`status-${id}`).value;
-
-    const { error } = await db.from('orders')
-      .update({ original_cost: newCost, final_price: newPrice, status: newStatus })
-      .eq('id', id);
-
-    if (!error) {
-      showToast(`تم حفظ الطلب #${id}`, 'success');
-      loadOrders();
-    } else {
-      showToast('خطأ: ' + error.message, 'error');
-    }
-  }
-
-  function askDeleteOrder(id) {
-    pendingDeleteId = id;
-    document.getElementById('delOrderIdLabel').innerText = '#' + id;
-    openModal('deleteModal');
-  }
-
-  async function confirmDeleteOrder() {
-    if (pendingDeleteId === null) return;
-    const { error } = await db.from('orders').delete().eq('id', pendingDeleteId);
-    closeModal('deleteModal');
-    if (!error) {
-      showToast(`تم حذف الطلب #${pendingDeleteId}`, 'info');
-      pendingDeleteId = null;
-      loadOrders();
-    } else {
-      showToast('خطأ في الحذف: ' + error.message, 'error');
-    }
-  }
-
-  function exportCsv() {
-    const headers = ['ID', 'التاريخ', 'العميل', 'الموبايل', 'العنوان', 'التفاصيل', 'التكلفة', 'سعر الموقع', 'السعر النهائي', 'صافي الربح', 'الحالة'];
-    const rows = allOrders.map(o => [
-      o.id,
-      o.created_at || '',
-      `"${String(o.customer_name || '').replace(/"/g, '""')}"`,
-      `"${String(o.phone || '').replace(/"/g, '""')}"`,
-      `"${String(o.address || '').replace(/"/g, '""')}"`,
-      `"${String(o.items_details || '').replace(/\n/g, ' | ').replace(/"/g, '""')}"`,
-      o.original_cost || 0,
-      o.website_price || 0,
-      o.final_price || 0,
-      (Number(o.final_price) || 0) - (Number(o.original_cost) || 0),
-      `"${String(o.status || '').replace(/"/g, '""')}"`
-    ]);
-    const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'anger_orders_export.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast('تم تصدير ملف الطلبات CSV', 'success');
-  }
-
-  document.querySelectorAll('.pfilter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      productFilter = btn.dataset.pfilter;
-      renderProducts();
-    });
-  });
-
-  document.getElementById('productForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const id = document.getElementById('editProdId').value;
-    const idx = products.findIndex(p => p.id === id);
-    if (idx !== -1) {
-      products[idx] = {
-        ...products[idx],
-        name: document.getElementById('editProdName').value.trim(),
-        price: parseFloat(document.getElementById('editProdPrice').value) || 0,
-        oldPrice: parseFloat(document.getElementById('editProdOldPrice').value) || 0,
-        status: document.getElementById('editProdStatus').value
-      };
-      saveProducts();
-      renderProducts();
-      showToast('تم تحديث بيانات المنتج', 'success');
-    }
-    closeModal('productModal');
-  });
-
-  document.getElementById('orderSearch').addEventListener('input', renderOrders);
-  document.getElementById('orderStatusFilter').addEventListener('change', renderOrders);
-
-  document.getElementById('ordersTable').addEventListener('input', (e) => {
-    const m = e.target.id.match(/^(cost|price)-(.+)$/);
-    if (!m) return;
-    const id = m[2];
-    const c = parseFloat(document.getElementById(`cost-${id}`)?.value) || 0;
-    const p = parseFloat(document.getElementById(`price-${id}`)?.value) || 0;
-    const cell = document.getElementById(`profit-cell-${id}`);
-    if (cell) {
-      const prof = Math.round((p - c) * 100) / 100;
-      cell.textContent = fmtMoney(prof);
-      cell.className = `p-3 num-font font-extrabold whitespace-nowrap ${prof >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-    }
-  });
-
-  init();
+document.querySelectorAll('.pf').forEach(b=>b.addEventListener('click',()=>{pFilter=b.dataset.f;renderP();}));
+productForm.addEventListener('submit',e=>{
+  e.preventDefault();const i=products.findIndex(p=>p.id===eId.value);
+  if(i!==-1){products[i]={...products[i],name:eName.value.trim(),price:+ePrice.value||0,cost:+eCost.value||0,old:+eOld.value||0,status:eStatus.value};saveP();renderP();toast('تم تحديث المنتج','s');}
+  closeModal('productModal');
+});
+orderSearch.addEventListener('input',renderO);
+orderStatusFilter.addEventListener('change',renderO);
+ordersTable.addEventListener('input',e=>{
+  const m=e.target.id.match(/^(cost|price)-(.+)$/);if(!m)return;
+  const id=m[2],rp=Math.round(((+document.getElementById(`price-${id}`).value||0)-(+document.getElementById(`cost-${id}`).value||0))*100)/100,c=document.getElementById(`pc-${id}`);
+  if(c){c.textContent=money(rp);c.className=`p-3 num font-extrabold whitespace-nowrap ${rp>=0?'text-emerald-400':'text-rose-400'}`;}
+});
+init();
 </script>
 </body>
 </html>
