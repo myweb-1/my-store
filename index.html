@@ -1,142 +1,595 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Λ И G E Я - نظام إدارة الطلبات والمخزون</title>
+  <title>Λ И G E Я — Control System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0b0f19; color: #f8fafc; margin: 0; padding: 0; }
+    :root {
+      --bg: #07090e;
+      --surface: rgba(17, 22, 34, 0.86);
+      --surface-solid: #111622;
+      --surface-hover: #171e2e;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --blue: #3b82f6;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(225, 29, 72, 0.14), transparent 60%),
+        radial-gradient(700px 380px at 90% 0%, rgba(59, 130, 246, 0.10), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[dir="rtl"] body { font-family: 'Cairo', 'Inter', system-ui, sans-serif; }
     .hidden { display: none !important; }
 
-    .login-wrap { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
-    .login-box { width: 100%; max-width: 380px; background: #151c2c; padding: 32px; border-radius: 16px; border: 1px solid #263147; box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
-    .login-box h2 { margin: 0 0 8px; text-align: center; letter-spacing: 2px; }
-    .login-box p { margin: 0 0 22px; text-align: center; color: #94a3b8; font-size: 13px; }
-    .login-box input { width: 100%; padding: 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #334155; background: #0b0f19; color: #fff; font-size: 15px; }
-    .login-btn { width: 100%; padding: 13px; background: #dc2626; color: #fff; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
-    .err-msg { color: #f87171; text-align: center; font-size: 14px; margin-top: 12px; }
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
 
-    .navbar { background: #151c2c; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #263147; }
-    .navbar h1 { margin: 0; font-size: 17px; letter-spacing: 1px; }
-    .tabs { display: flex; gap: 8px; }
-    .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
-    .tab-btn.active { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .logout-btn { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .anim-fade-up { animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-pop { animation: popIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-    .container { max-width: 1380px; margin: 22px auto; padding: 0 14px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .stat-card { background: #151c2c; padding: 18px; border-radius: 12px; border: 1px solid #263147; }
-    .stat-card h4 { margin: 0 0 8px; color: #94a3b8; font-size: 13px; }
-    .stat-card .val { font-size: 25px; font-weight: bold; }
-    .profit-val { color: #22c55e; }
+    /* Login */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+    .login-lang { position: fixed; top: 18px; right: 18px; z-index: 20; }
+    html[dir="rtl"] .login-lang { right: auto; left: 18px; }
 
-    .section { background: #151c2c; padding: 18px; border-radius: 12px; border: 1px solid #263147; overflow-x: auto; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-    .refresh-btn { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .brand-mark {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #fff 40%, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .login-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 26px;
+    }
+    .field { margin-bottom: 14px; }
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(7, 9, 14, 0.85);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
+    }
+    .login-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #be123c);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      margin-top: 4px;
+    }
+    .login-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(225, 29, 72, 0.35); }
+    .login-btn:active { transform: translateY(0); }
+    .err-msg { color: #fb7185; text-align: center; font-size: 13px; margin-top: 12px; min-height: 18px; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { border-bottom: 1px solid #263147; padding: 11px 8px; text-align: right; vertical-align: middle; }
-    th { background: #1e293b; color: #cbd5e1; font-weight: 700; white-space: nowrap; }
-    input.edit-num { width: 70px; padding: 6px; border: 1px solid #475569; border-radius: 6px; background: #0b0f19; color: #fff; font-weight: bold; text-align: center; }
-    select.status-sel { padding: 6px; border-radius: 6px; border: 1px solid #475569; background: #0b0f19; color: #fff; font-size: 13px; }
-    .save-btn { background: #16a34a; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 4px; width: 100%; }
-    .del-btn { background: #7f1d1d; color: #fecaca; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; width: 100%; }
-    .items-pre { white-space: pre-wrap; font-size: 13px; color: #e2e8f0; max-width: 240px; }
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 25, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .nav-brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+    .nav-brand span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
 
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; white-space: nowrap; }
-    .b-ok { background: #14532d; color: #86efac; }
-    .b-restock { background: #78350f; color: #fde68a; }
-    .b-soldout { background: #7f1d1d; color: #fecaca; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(7, 9, 14, 0.7);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 8px 15px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.32);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .lang-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--border-strong); }
+
+    .logout-btn {
+      background: rgba(244, 63, 94, 0.12);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.26);
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .logout-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Container & Stats */
+    .container {
+      max-width: 1420px;
+      margin: 22px auto 40px;
+      padding: 0 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .stat-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+    .stat-card h4 {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    html[dir="rtl"] .stat-card h4 { text-transform: none; letter-spacing: 0; font-size: 13px; }
+    .stat-card .val {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .profit-card { border-color: rgba(34, 197, 94, 0.28); background: linear-gradient(160deg, rgba(34, 197, 94, 0.08), var(--surface-solid)); }
+    .profit-val { color: var(--green); }
+
+    /* Panel / Table Card */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .section-header {
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title h3 { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+    .section-title p { color: var(--muted); font-size: 12.5px; }
+
+    .refresh-btn {
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .refresh-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 960px; }
+    th, td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
+    th {
+      background: rgba(7, 9, 14, 0.55);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    html[dir="rtl"] th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+    tbody tr { transition: background 0.15s ease; }
+    tbody tr:hover { background: var(--surface-hover); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .cust-name { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+    .cust-meta { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .items-pre {
+      white-space: pre-wrap;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      max-width: 240px;
+      line-height: 1.45;
+      background: rgba(7, 9, 14, 0.5);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    input.edit-num {
+      width: 78px;
+      padding: 7px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #07090e;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      font-family: inherit;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input.edit-num:focus { border-color: var(--accent); }
+
+    select.status-sel {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #07090e;
+      color: var(--text);
+      font-size: 12.5px;
+      font-family: inherit;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    select.status-sel:focus { border-color: var(--accent); }
+
+    .action-stack { display: flex; flex-direction: column; gap: 6px; min-width: 82px; }
+    .save-btn {
+      background: var(--green-bg);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+    .save-btn:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .del-btn {
+      background: var(--red-bg);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+    .del-btn:hover { background: #e11d48; color: #fff; border-color: #e11d48; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-ok { background: var(--green-bg); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.25); }
+    .b-restock { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.25); }
+    .b-soldout { background: var(--red-bg); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.25); }
+
+    .empty-state {
+      text-align: center;
+      padding: 42px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .navbar { padding: 12px 14px; }
+      .nav-brand span { display: none; }
+      .tabs { order: 3; width: 100%; justify-content: center; }
+      .tab-btn { flex: 1; text-align: center; padding: 8px 10px; font-size: 12.5px; }
+      .container { padding: 0 12px; margin-top: 16px; }
+      .stat-card { padding: 15px; }
+      .stat-card .val { font-size: 21px; }
+      .section-header { padding: 14px 15px; }
+    }
   </style>
 </head>
 <body>
 
+  <!-- Login Screen -->
   <div id="loginView" class="login-wrap">
-    <div class="login-box">
-      <h2>Λ И G E Я</h2>
-      <p>نظام إدارة الطلبات والأرباح والمخزون</p>
+    <button class="lang-btn login-lang" onclick="toggleLang()" id="langBtnLogin">عربي</button>
+    <div class="login-box anim-pop">
+      <div class="brand-mark">Λ И G E Я</div>
+      <div class="login-sub" id="t_loginSub">Private Orders, Profit & Inventory System</div>
       <form id="loginForm">
-        <input type="email" id="email" placeholder="البريد الإلكتروني" required>
-        <input type="password" id="password" placeholder="كلمة المرور" required>
-        <button type="submit" class="login-btn">دخول للسيستم</button>
+        <div class="field">
+          <input type="email" id="email" placeholder="Email address" required>
+        </div>
+        <div class="field">
+          <input type="password" id="password" placeholder="Password" required>
+        </div>
+        <button type="submit" class="login-btn" id="t_loginBtn">Sign In</button>
         <div id="errMsg" class="err-msg"></div>
       </form>
     </div>
   </div>
 
+  <!-- Admin Dashboard -->
   <div id="adminView" class="hidden">
-    <div class="navbar">
-      <h1>Λ И G E Я — لوحة الإدارة</h1>
-      <div class="tabs">
-        <button class="tab-btn active" id="tabOrdersBtn" onclick="switchTab('orders')">📦 الطلبات والأرباح</button>
-        <button class="tab-btn" id="tabInvBtn" onclick="switchTab('inventory')">🏷️ المخزون والمقاسات</button>
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="nav-dot"></div>
+        <h1>Λ И G E Я</h1>
+        <span id="t_navTag">Admin Panel</span>
       </div>
-      <button class="logout-btn" onclick="logout()">تسجيل خروج</button>
-    </div>
 
-    <div class="container" id="ordersSection">
+      <nav class="tabs">
+        <button class="tab-btn active" id="tabOrdersBtn" onclick="switchTab('orders')">Orders & Profit</button>
+        <button class="tab-btn" id="tabInvBtn" onclick="switchTab('inventory')">Inventory & Sizes</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="lang-btn" onclick="toggleLang()" id="langBtnNav">عربي</button>
+        <button class="logout-btn" onclick="logout()" id="t_logout">Logout</button>
+      </div>
+    </header>
+
+    <!-- Orders Section -->
+    <main class="container anim-fade-up" id="ordersSection">
       <div class="stats">
-        <div class="stat-card"><h4>إجمالي الطلبات</h4><div class="val" id="totalOrders">0</div></div>
-        <div class="stat-card"><h4>إجمالي المبيعات الفعلية</h4><div class="val" id="totalSales">0 ج</div></div>
-        <div class="stat-card"><h4>إجمالي تكلفة المنتجات</h4><div class="val" id="totalCost">0 ج</div></div>
-        <div class="stat-card"><h4>صافي الربح الكلي</h4><div class="val profit-val" id="totalProfit">0 ج</div></div>
+        <div class="stat-card">
+          <h4 id="t_statOrders">Total Orders</h4>
+          <div class="val" id="totalOrders">0</div>
+        </div>
+        <div class="stat-card">
+          <h4 id="t_statSales">Actual Sales</h4>
+          <div class="val" id="totalSales">0 EGP</div>
+        </div>
+        <div class="stat-card">
+          <h4 id="t_statCost">Total Product Cost</h4>
+          <div class="val" id="totalCost">0 EGP</div>
+        </div>
+        <div class="stat-card profit-card">
+          <h4 id="t_statProfit">Net Profit</h4>
+          <div class="val profit-val" id="totalProfit">0 EGP</div>
+        </div>
       </div>
 
       <div class="section">
         <div class="section-header">
-          <h3 style="margin:0;">أوردرات موقع anger-wear.online</h3>
-          <button class="refresh-btn" onclick="loadOrders()">🔄 تحديث الطلبات</button>
+          <div class="section-title">
+            <h3 id="t_ordersTitle">anger-wear.online Orders</h3>
+            <p id="t_ordersDesc">Cancelled, returned, or deleted orders automatically restock inventory.</p>
+          </div>
+          <button class="refresh-btn" onclick="loadOrders()" id="t_refreshOrders">Refresh Orders</button>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>التاريخ</th>
-              <th>بيانات العميل</th>
-              <th>تفاصيل الأوردر والمقاسات</th>
-              <th>تمن البرودكت الأصلي</th>
-              <th>سعر الموقع</th>
-              <th>السعر بعد الخصم/التعديل</th>
-              <th>صافي الربح</th>
-              <th>الحالة</th>
-              <th>حفظ / حذف</th>
-            </tr>
-          </thead>
-          <tbody id="ordersTable"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th id="th_date">Date</th>
+                <th id="th_customer">Customer</th>
+                <th id="th_items">Items & Sizes</th>
+                <th id="th_origCost">Product Cost</th>
+                <th id="th_webPrice">Site Price</th>
+                <th id="th_finalPrice">Final Price</th>
+                <th id="th_profit">Net Profit</th>
+                <th id="th_status">Status</th>
+                <th id="th_actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTable"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </main>
 
-    <div class="container hidden" id="inventorySection">
+    <!-- Inventory Section -->
+    <main class="container hidden anim-fade-up" id="inventorySection">
       <div class="section">
         <div class="section-header">
-          <h3 style="margin:0;">إدارة المخزون (يتحدث تلقائياً مع anger-wear.online)</h3>
-          <button class="refresh-btn" onclick="loadInventory()">🔄 تحديث المخزون</button>
+          <div class="section-title">
+            <h3 id="t_invTitle">Inventory Management</h3>
+            <p id="t_invDesc">When a product reaches 0 total stock, your website automatically displays RESTOCKING or SOLD OUT.</p>
+          </div>
+          <button class="refresh-btn" onclick="loadInventory()" id="t_refreshInv">Refresh Inventory</button>
         </div>
-        <p style="color:#94a3b8; font-size:13px; margin-top:0;">
-          عند وصول إجمالي مقاسات أي منتج إلى <strong>0</strong>، الموقع يضع عليه <strong>RESTOCKING</strong> أو <strong>SOLD OUT</strong> تلقائياً حسب اختيارك بالجدول. وعند تحويل أي أوردر إلى <strong>ملغي</strong> أو <strong>مرتجع</strong> أو <strong>حذفه</strong> ترجع القطع للمخزون تلقائياً.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>المنتج</th>
-              <th>M</th>
-              <th>L</th>
-              <th>XL</th>
-              <th>XXL</th>
-              <th>الإجمالي</th>
-              <th>الحالة على الموقع</th>
-              <th>لو خلص (صفر)</th>
-              <th>حفظ</th>
-            </tr>
-          </thead>
-          <tbody id="inventoryTable"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="th_prod">Product</th>
+                <th>M</th>
+                <th>L</th>
+                <th>XL</th>
+                <th>XXL</th>
+                <th id="th_total">Total</th>
+                <th id="th_liveStatus">Website Status</th>
+                <th id="th_whenEmpty">When Out of Stock</th>
+                <th id="th_invSave">Save</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTable"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </main>
   </div>
+
+  <div id="toast" class="toast"></div>
 
 <script>
   const SUPABASE_URL = 'https://rsxuwmcxoycmbvokvcyx.supabase.co';
@@ -155,7 +608,190 @@
     { id: 7, name: 'Anger suit' }
   ];
 
-  // تعديل المخزون (+1 للإرجاع / -1 للخصم)
+  // Canonical DB status values kept in Arabic for 100% compatibility with existing rows
+  const STATUS_KEYS = ['جديد', 'تم التأكيد', 'تم الشحن', 'تم التسليم', 'ملغي', 'مرتجع'];
+
+  const I18N = {
+    en: {
+      dir: 'ltr',
+      toggleLabel: 'عربي',
+      loginSub: 'Private Orders, Profit & Inventory System',
+      emailPh: 'Email address',
+      passPh: 'Password',
+      loginBtn: 'Sign In',
+      loginErr: 'Invalid email or password.',
+      navTag: 'Admin Panel',
+      tabOrders: 'Orders & Profit',
+      tabInv: 'Inventory & Sizes',
+      logout: 'Logout',
+      statOrders: 'Total Orders',
+      statSales: 'Actual Sales',
+      statCost: 'Total Product Cost',
+      statProfit: 'Net Profit',
+      ordersTitle: 'anger-wear.online Orders',
+      ordersDesc: 'Cancelled, returned, or deleted orders automatically restock inventory.',
+      refreshOrders: 'Refresh Orders',
+      th_date: 'Date',
+      th_customer: 'Customer',
+      th_items: 'Items & Sizes',
+      th_origCost: 'Product Cost',
+      th_webPrice: 'Site Price',
+      th_finalPrice: 'Final Price',
+      th_profit: 'Net Profit',
+      th_status: 'Status',
+      th_actions: 'Actions',
+      save: 'Save',
+      del: 'Delete',
+      confirmDel: 'Permanently delete this order? Active orders will be restocked automatically.',
+      invTitle: 'Inventory Management',
+      invDesc: 'When a product reaches 0 total stock, your website automatically displays RESTOCKING or SOLD OUT.',
+      refreshInv: 'Refresh Inventory',
+      th_prod: 'Product',
+      th_total: 'Total',
+      th_liveStatus: 'Website Status',
+      th_whenEmpty: 'When Out of Stock',
+      th_invSave: 'Save',
+      inStock: 'In Stock',
+      optRestock: 'Restock (RESTOCKING)',
+      optSoldOut: 'One-time (SOLD OUT)',
+      currency: 'EGP',
+      emptyOrders: 'No orders yet.',
+      savedOrder: 'Order updated & synced',
+      deletedOrder: 'Order deleted',
+      savedInv: 'Inventory updated on website',
+      statusLabels: {
+        'جديد': 'New',
+        'تم التأكيد': 'Confirmed',
+        'تم الشحن': 'Shipped',
+        'تم التسليم': 'Delivered',
+        'ملغي': 'Cancelled',
+        'مرتجع': 'Returned'
+      }
+    },
+    ar: {
+      dir: 'rtl',
+      toggleLabel: 'EN',
+      loginSub: 'نظام إدارة الطلبات والأرباح والمخزون الخاص',
+      emailPh: 'البريد الإلكتروني',
+      passPh: 'كلمة المرور',
+      loginBtn: 'دخول للسيستم',
+      loginErr: 'بيانات الدخول غير صحيحة!',
+      navTag: 'لوحة الإدارة',
+      tabOrders: 'الطلبات والأرباح',
+      tabInv: 'المخزون والمقاسات',
+      logout: 'تسجيل خروج',
+      statOrders: 'إجمالي الطلبات',
+      statSales: 'المبيعات الفعلية',
+      statCost: 'تكلفة المنتجات',
+      statProfit: 'صافي الربح الكلي',
+      ordersTitle: 'أوردرات موقع anger-wear.online',
+      ordersDesc: 'عند إلغاء أو إرجاع أو حذف أي أوردر ترجع القطع للمخزون تلقائياً.',
+      refreshOrders: 'تحديث الطلبات',
+      th_date: 'التاريخ',
+      th_customer: 'العميل',
+      th_items: 'المنتجات والمقاسات',
+      th_origCost: 'تمن البرودكت الأصلي',
+      th_webPrice: 'سعر الموقع',
+      th_finalPrice: 'السعر بعد التعديل',
+      th_profit: 'صافي الربح',
+      th_status: 'الحالة',
+      th_actions: 'إجراء',
+      save: 'حفظ',
+      del: 'حذف',
+      confirmDel: 'حذف هذا الطلب نهائياً؟ (الطلبات الشغالة سترجع للمخزون تلقائياً)',
+      invTitle: 'إدارة المخزون والمقاسات',
+      invDesc: 'عند وصول إجمالي مقاسات أي منتج إلى 0، الموقع يعرض RESTOCKING أو SOLD OUT تلقائياً.',
+      refreshInv: 'تحديث المخزون',
+      th_prod: 'المنتج',
+      th_total: 'الإجمالي',
+      th_liveStatus: 'الحالة على الموقع',
+      th_whenEmpty: 'عند نفاد الكمية',
+      th_invSave: 'حفظ',
+      inStock: 'متاح',
+      optRestock: 'ناوي أرجعه (RESTOCKING)',
+      optSoldOut: 'مش هيتكرر (SOLD OUT)',
+      currency: 'ج',
+      emptyOrders: 'لا توجد طلبات حتى الآن.',
+      savedOrder: 'تم حفظ وتحديث الأوردر',
+      deletedOrder: 'تم حذف الأوردر',
+      savedInv: 'تم تحديث المخزون والموقع',
+      statusLabels: {
+        'جديد': 'جديد',
+        'تم التأكيد': 'تم التأكيد',
+        'تم الشحن': 'تم الشحن',
+        'تم التسليم': 'تم التسليم',
+        'ملغي': 'ملغي',
+        'مرتجع': 'مرتجع'
+      }
+    }
+  };
+
+  let currentLang = localStorage.getItem('anger_lang') || 'en';
+  let currentTab = 'orders';
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function applyLanguage() {
+    const t = I18N[currentLang];
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = t.dir;
+
+    document.getElementById('langBtnLogin').textContent = t.toggleLabel;
+    document.getElementById('langBtnNav').textContent = t.toggleLabel;
+    document.getElementById('t_loginSub').textContent = t.loginSub;
+    document.getElementById('email').placeholder = t.emailPh;
+    document.getElementById('password').placeholder = t.passPh;
+    document.getElementById('t_loginBtn').textContent = t.loginBtn;
+    document.getElementById('t_navTag').textContent = t.navTag;
+    document.getElementById('tabOrdersBtn').textContent = t.tabOrders;
+    document.getElementById('tabInvBtn').textContent = t.tabInv;
+    document.getElementById('t_logout').textContent = t.logout;
+
+    document.getElementById('t_statOrders').textContent = t.statOrders;
+    document.getElementById('t_statSales').textContent = t.statSales;
+    document.getElementById('t_statCost').textContent = t.statCost;
+    document.getElementById('t_statProfit').textContent = t.statProfit;
+
+    document.getElementById('t_ordersTitle').textContent = t.ordersTitle;
+    document.getElementById('t_ordersDesc').textContent = t.ordersDesc;
+    document.getElementById('t_refreshOrders').textContent = t.refreshOrders;
+    document.getElementById('th_date').textContent = t.th_date;
+    document.getElementById('th_customer').textContent = t.th_customer;
+    document.getElementById('th_items').textContent = t.th_items;
+    document.getElementById('th_origCost').textContent = t.th_origCost;
+    document.getElementById('th_webPrice').textContent = t.th_webPrice;
+    document.getElementById('th_finalPrice').textContent = t.th_finalPrice;
+    document.getElementById('th_profit').textContent = t.th_profit;
+    document.getElementById('th_status').textContent = t.th_status;
+    document.getElementById('th_actions').textContent = t.th_actions;
+
+    document.getElementById('t_invTitle').textContent = t.invTitle;
+    document.getElementById('t_invDesc').textContent = t.invDesc;
+    document.getElementById('t_refreshInv').textContent = t.refreshInv;
+    document.getElementById('th_prod').textContent = t.th_prod;
+    document.getElementById('th_total').textContent = t.th_total;
+    document.getElementById('th_liveStatus').textContent = t.th_liveStatus;
+    document.getElementById('th_whenEmpty').textContent = t.th_whenEmpty;
+    document.getElementById('th_invSave').textContent = t.th_invSave;
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === 'en' ? 'ar' : 'en';
+    localStorage.setItem('anger_lang', currentLang);
+    applyLanguage();
+    if (!document.getElementById('adminView').classList.contains('hidden')) {
+      if (currentTab === 'orders') loadOrders();
+      else loadInventory();
+    }
+  }
+
   async function adjustInventoryFromDetails(detailsText, direction) {
     if (!detailsText) return;
     const lines = detailsText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -181,15 +817,27 @@
   }
 
   function switchTab(tab) {
+    currentTab = tab;
     const isOrders = tab === 'orders';
-    document.getElementById('ordersSection').classList.toggle('hidden', !isOrders);
-    document.getElementById('inventorySection').classList.toggle('hidden', isOrders);
+    const ordSec = document.getElementById('ordersSection');
+    const invSec = document.getElementById('inventorySection');
+
+    ordSec.classList.toggle('hidden', !isOrders);
+    invSec.classList.toggle('hidden', isOrders);
+
+    // Re-trigger smooth animation
+    const activeSec = isOrders ? ordSec : invSec;
+    activeSec.classList.remove('anim-fade-up');
+    void activeSec.offsetWidth;
+    activeSec.classList.add('anim-fade-up');
+
     document.getElementById('tabOrdersBtn').classList.toggle('active', isOrders);
     document.getElementById('tabInvBtn').classList.toggle('active', !isOrders);
     if (isOrders) loadOrders(); else loadInventory();
   }
 
   async function init() {
+    applyLanguage();
     const { data: { session } } = await db.auth.getSession();
     if (session) {
       document.getElementById('loginView').classList.add('hidden');
@@ -206,8 +854,12 @@
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
     const { error } = await db.auth.signInWithPassword({ email, password });
-    if (error) document.getElementById('errMsg').innerText = 'بيانات الدخول غير صحيحة!';
-    else { document.getElementById('errMsg').innerText = ''; init(); }
+    if (error) {
+      document.getElementById('errMsg').textContent = I18N[currentLang].loginErr;
+    } else {
+      document.getElementById('errMsg').textContent = '';
+      init();
+    }
   });
 
   async function logout() {
@@ -216,60 +868,65 @@
   }
 
   async function loadOrders() {
+    const t = I18N[currentLang];
     const { data, error } = await db.from('orders').select('*').order('id', { ascending: false });
-    if (error) return alert(error.message);
+    if (error) return showToast(error.message);
 
     let sales = 0, cost = 0, profit = 0;
     const tbody = document.getElementById('ordersTable');
     tbody.innerHTML = '';
 
-    data.forEach(o => {
-      if (o.status !== 'ملغي' && o.status !== 'مرتجع') {
-        sales += Number(o.final_price);
-        cost += Number(o.original_cost);
-        profit += Number(o.net_profit);
-      }
+    if (!data || data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="empty-state">${t.emptyOrders}</td></tr>`;
+    } else {
+      data.forEach(o => {
+        if (o.status !== 'ملغي' && o.status !== 'مرتجع') {
+          sales += Number(o.final_price);
+          cost += Number(o.original_cost);
+          profit += Number(o.net_profit);
+        }
 
-      const dateStr = new Date(o.created_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
-      const profitColor = o.net_profit >= 0 ? '#22c55e' : '#ef4444';
+        const dateStr = new Date(o.created_at).toLocaleString(
+          currentLang === 'ar' ? 'ar-EG' : 'en-GB',
+          { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }
+        );
+        const profitColor = o.net_profit >= 0 ? '#22c55e' : '#f43f5e';
+        const statusOptions = STATUS_KEYS.map(key =>
+          `<option value="${key}" ${o.status === key ? 'selected' : ''}>${t.statusLabels[key]}</option>`
+        ).join('');
 
-      tbody.innerHTML += `
-        <tr>
-          <td>${o.id}</td>
-          <td style="white-space:nowrap; font-size:12px; color:#94a3b8;">${dateStr}</td>
-          <td>
-            <strong>${o.customer_name}</strong><br>
-            📞 ${o.phone}<br>
-            ${o.alt_phone ? '📱 ' + o.alt_phone + '<br>' : ''}
-            <small style="color:#94a3b8;">📍 ${o.address}</small>
-          </td>
-          <td><div class="items-pre">${o.items_details}</div></td>
-          <td><input type="number" step="0.01" class="edit-num" id="cost-${o.id}" value="${o.original_cost}"></td>
-          <td>${o.website_price} ج</td>
-          <td><input type="number" step="0.01" class="edit-num" id="price-${o.id}" value="${o.final_price}"></td>
-          <td style="font-weight:bold; font-size:15px; color:${profitColor}">${o.net_profit} ج</td>
-          <td>
-            <select class="status-sel" id="status-${o.id}">
-              <option value="جديد" ${o.status==='جديد'?'selected':''}>جديد</option>
-              <option value="تم التأكيد" ${o.status==='تم التأكيد'?'selected':''}>تم التأكيد</option>
-              <option value="تم الشحن" ${o.status==='تم الشحن'?'selected':''}>تم الشحن</option>
-              <option value="تم التسليم" ${o.status==='تم التسليم'?'selected':''}>تم التسليم</option>
-              <option value="ملغي" ${o.status==='ملغي'?'selected':''}>ملغي</option>
-              <option value="مرتجع" ${o.status==='مرتجع'?'selected':''}>مرتجع</option>
-            </select>
-          </td>
-          <td>
-            <button class="save-btn" onclick="updateOrder(${o.id})">حفظ</button>
-            <button class="del-btn" onclick="deleteOrder(${o.id})">حذف</button>
-          </td>
-        </tr>
-      `;
-    });
+        tbody.innerHTML += `
+          <tr>
+            <td style="font-weight:700; color:#94a3b8;">#${o.id}</td>
+            <td style="white-space:nowrap; font-size:12px; color:#94a3b8;">${dateStr}</td>
+            <td>
+              <div class="cust-name">${o.customer_name}</div>
+              <div class="cust-meta">
+                ${o.phone}${o.alt_phone ? ' · ' + o.alt_phone : ''}<br>
+                ${o.address}
+              </div>
+            </td>
+            <td><div class="items-pre">${o.items_details}</div></td>
+            <td><input type="number" step="0.01" class="edit-num" id="cost-${o.id}" value="${o.original_cost}"></td>
+            <td style="white-space:nowrap; font-weight:600;">${o.website_price} ${t.currency}</td>
+            <td><input type="number" step="0.01" class="edit-num" id="price-${o.id}" value="${o.final_price}"></td>
+            <td style="white-space:nowrap; font-weight:800; font-size:14.5px; color:${profitColor};">${o.net_profit} ${t.currency}</td>
+            <td><select class="status-sel" id="status-${o.id}">${statusOptions}</select></td>
+            <td>
+              <div class="action-stack">
+                <button class="save-btn" onclick="updateOrder(${o.id})">${t.save}</button>
+                <button class="del-btn" onclick="deleteOrder(${o.id})">${t.del}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+    }
 
-    document.getElementById('totalOrders').innerText = data.length;
-    document.getElementById('totalSales').innerText = sales + ' ج';
-    document.getElementById('totalCost').innerText = cost + ' ج';
-    document.getElementById('totalProfit').innerText = profit + ' ج';
+    document.getElementById('totalOrders').textContent = data ? data.length : 0;
+    document.getElementById('totalSales').textContent = `${sales} ${t.currency}`;
+    document.getElementById('totalCost').textContent = `${cost} ${t.currency}`;
+    document.getElementById('totalProfit').textContent = `${profit} ${t.currency}`;
   }
 
   async function updateOrder(id) {
@@ -285,7 +942,7 @@
       .update({ original_cost: newCost, final_price: newPrice, status: newStatus })
       .eq('id', id);
 
-    if (error) return alert('خطأ: ' + error.message);
+    if (error) return showToast(error.message);
 
     if (!wasInactive && isNowInactive && oldOrder?.items_details) {
       await adjustInventoryFromDetails(oldOrder.items_details, 1);
@@ -293,11 +950,12 @@
       await adjustInventoryFromDetails(oldOrder.items_details, -1);
     }
 
+    showToast(I18N[currentLang].savedOrder);
     loadOrders();
   }
 
   async function deleteOrder(id) {
-    if (!confirm('حذف هذا الطلب نهائياً؟')) return;
+    if (!confirm(I18N[currentLang].confirmDel)) return;
 
     const { data: oldOrder } = await db.from('orders').select('status, items_details').eq('id', id).single();
     const wasInactive = oldOrder && (oldOrder.status === 'ملغي' || oldOrder.status === 'مرتجع');
@@ -307,19 +965,21 @@
     }
 
     await db.from('orders').delete().eq('id', id);
+    showToast(I18N[currentLang].deletedOrder);
     loadOrders();
   }
 
   async function loadInventory() {
+    const t = I18N[currentLang];
     const { data, error } = await db.from('inventory').select('*').order('product_id');
-    if (error) return alert(error.message);
+    if (error) return showToast(error.message);
 
     const tbody = document.getElementById('inventoryTable');
     tbody.innerHTML = '';
 
     data.forEach(item => {
       const total = (item.size_m || 0) + (item.size_l || 0) + (item.size_xl || 0) + (item.size_xxl || 0);
-      let badgeHtml = `<span class="badge b-ok">متاح (${total})</span>`;
+      let badgeHtml = `<span class="badge b-ok">${t.inStock} (${total})</span>`;
       if (total <= 0) {
         badgeHtml = item.restock_planned
           ? `<span class="badge b-restock">RESTOCKING</span>`
@@ -328,20 +988,23 @@
 
       tbody.innerHTML += `
         <tr>
-          <td><strong>${item.product_name}</strong><br><small style="color:#64748b;">ID: ${item.product_id}</small></td>
+          <td>
+            <div class="cust-name">${item.product_name}</div>
+            <div class="cust-meta">ID: ${item.product_id}</div>
+          </td>
           <td><input type="number" min="0" class="edit-num" id="m-${item.product_id}" value="${item.size_m}"></td>
           <td><input type="number" min="0" class="edit-num" id="l-${item.product_id}" value="${item.size_l}"></td>
           <td><input type="number" min="0" class="edit-num" id="xl-${item.product_id}" value="${item.size_xl}"></td>
           <td><input type="number" min="0" class="edit-num" id="xxl-${item.product_id}" value="${item.size_xxl}"></td>
-          <td style="font-weight:bold;">${total}</td>
+          <td style="font-weight:800;">${total}</td>
           <td>${badgeHtml}</td>
           <td>
             <select class="status-sel" id="restock-${item.product_id}">
-              <option value="true" ${item.restock_planned ? 'selected' : ''}>ناوي أرجعه (RESTOCKING)</option>
-              <option value="false" ${!item.restock_planned ? 'selected' : ''}>مش هيتكرر (SOLD OUT)</option>
+              <option value="true" ${item.restock_planned ? 'selected' : ''}>${t.optRestock}</option>
+              <option value="false" ${!item.restock_planned ? 'selected' : ''}>${t.optSoldOut}</option>
             </select>
           </td>
-          <td><button class="save-btn" onclick="saveInventory(${item.product_id})">حفظ</button></td>
+          <td><button class="save-btn" onclick="saveInventory(${item.product_id})">${t.save}</button></td>
         </tr>
       `;
     });
@@ -358,8 +1021,12 @@
       .update({ size_m, size_l, size_xl, size_xxl, restock_planned, updated_at: new Date().toISOString() })
       .eq('product_id', pid);
 
-    if (!error) loadInventory();
-    else alert('خطأ: ' + error.message);
+    if (!error) {
+      showToast(I18N[currentLang].savedInv);
+      loadInventory();
+    } else {
+      showToast(error.message);
+    }
   }
 
   init();
