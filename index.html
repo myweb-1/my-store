@@ -116,7 +116,7 @@
           <button class="refresh-btn" onclick="loadInventory()">🔄 تحديث المخزون</button>
         </div>
         <p style="color:#94a3b8; font-size:13px; margin-top:0;">
-          عند وصول إجمالي مقاسات أي منتج إلى <strong>0</strong>، الموقع يضع عليه <strong>RESTOCKING</strong> أو <strong>SOLD OUT</strong> تلقائياً حسب اختيارك بالجدول.
+          عند وصول إجمالي مقاسات أي منتج إلى <strong>0</strong>، الموقع يضع عليه <strong>RESTOCKING</strong> أو <strong>SOLD OUT</strong> تلقائياً حسب اختيارك بالجدول. وعند تحويل أي أوردر إلى <strong>ملغي</strong> أو <strong>مرتجع</strong> ترجع القطع للمخزون تلقائياً.
         </p>
         <table>
           <thead>
@@ -142,6 +142,43 @@
   const SUPABASE_URL = 'https://rsxuwmcxoycmbvokvcyx.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_Ho-beZPA_drVhgHp0tX_RQ_DSp0sqmC';
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const KNOWN_PRODUCTS = [
+    { id: 5, name: 'zip-upBoxy Fit' },
+    { id: 19, name: 'Round Box Fit' },
+    { id: 6, name: 'Boxy Fit Hoodie' },
+    { id: 11, name: 'Balloon Fit Pants' },
+    { id: 1, name: 'Anger COMPRESSION DROP 01' },
+    { id: 2, name: 'Anger COMPRESSION DROP 02' },
+    { id: 3, name: 'BAT MAN COMPRESSION DROP 03' },
+    { id: 4, name: 'BAT MAN COMPRESSION DROP 04' },
+    { id: 7, name: 'Anger suit' }
+  ];
+
+  // تعديل المخزون (+1 للإرجاع / -1 للخصم)
+  async function adjustInventoryFromDetails(detailsText, direction) {
+    if (!detailsText) return;
+    const lines = detailsText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const matched = KNOWN_PRODUCTS.find(p => line.toLowerCase().includes(p.name.toLowerCase()));
+      if (!matched) continue;
+
+      const combined = line + ' ' + (lines[i + 1] || '');
+      const sizeMatch = combined.match(/المقاس\s*[:\-]?\s*(XXL|XL|L|M)\b/i) || combined.match(/\b(XXL|XL|L|M)\b/i);
+      const qtyMatch = combined.match(/(?:x|×|qty[:\s]*)\s*(\d+)/i);
+      const size = sizeMatch ? sizeMatch[1].toUpperCase() : 'M';
+      const qty = (qtyMatch ? (parseInt(qtyMatch[1], 10) || 1) : 1) * direction;
+
+      const col = size === 'M' ? 'size_m' : size === 'L' ? 'size_l' : size === 'XL' ? 'size_xl' : 'size_xxl';
+      const { data: inv } = await db.from('inventory').select(col).eq('product_id', matched.id).single();
+      if (!inv) continue;
+
+      const newQty = Math.max(0, (Number(inv[col]) || 0) + qty);
+      await db.from('inventory').update({ [col]: newQty, updated_at: new Date().toISOString() }).eq('product_id', matched.id);
+    }
+  }
 
   function switchTab(tab) {
     const isOrders = tab === 'orders';
@@ -187,7 +224,7 @@
     tbody.innerHTML = '';
 
     data.forEach(o => {
-      if (o.status !== 'ملغي') {
+      if (o.status !== 'ملغي' && o.status !== 'مرتجع') {
         sales += Number(o.final_price);
         cost += Number(o.original_cost);
         profit += Number(o.net_profit);
@@ -218,6 +255,7 @@
               <option value="تم الشحن" ${o.status==='تم الشحن'?'selected':''}>تم الشحن</option>
               <option value="تم التسليم" ${o.status==='تم التسليم'?'selected':''}>تم التسليم</option>
               <option value="ملغي" ${o.status==='ملغي'?'selected':''}>ملغي</option>
+              <option value="مرتجع" ${o.status==='مرتجع'?'selected':''}>مرتجع</option>
             </select>
           </td>
           <td>
@@ -238,11 +276,27 @@
     const newCost = parseFloat(document.getElementById(`cost-${id}`).value) || 0;
     const newPrice = parseFloat(document.getElementById(`price-${id}`).value) || 0;
     const newStatus = document.getElementById(`status-${id}`).value;
+
+    const { data: oldOrder } = await db.from('orders').select('status, items_details').eq('id', id).single();
+    const wasInactive = oldOrder && (oldOrder.status === 'ملغي' || oldOrder.status === 'مرتجع');
+    const isNowInactive = (newStatus === 'ملغي' || newStatus === 'مرتجع');
+
     const { error } = await db.from('orders')
       .update({ original_cost: newCost, final_price: newPrice, status: newStatus })
       .eq('id', id);
-    if (!error) loadOrders();
-    else alert('خطأ: ' + error.message);
+
+    if (error) return alert('خطأ: ' + error.message);
+
+    // لو تحول من طلب شغال إلى ملغي/مرتجع -> رجّع القطع للمخزون (+1)
+    if (!wasInactive && isNowInactive && oldOrder?.items_details) {
+      await adjustInventoryFromDetails(oldOrder.items_details, 1);
+    }
+    // لو رجع تاني من ملغي/مرتجع إلى طلب شغال -> اخصم القطع تاني (-1)
+    else if (wasInactive && !isNowInactive && oldOrder?.items_details) {
+      await adjustInventoryFromDetails(oldOrder.items_details, -1);
+    }
+
+    loadOrders();
   }
 
   async function deleteOrder(id) {
