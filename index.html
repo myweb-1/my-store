@@ -1,1035 +1,1178 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Λ И G E Я — Control System</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Λ И G E Я — Admin Panel</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b0b0e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #07090e;
-      --surface: rgba(17, 22, 34, 0.86);
-      --surface-solid: #111622;
-      --surface-hover: #171e2e;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #e11d48;
-      --accent-hover: #be123c;
+      --bg: #09090b;
+      --surface: #111115;
+      --surface-2: #18181f;
+      --border: #262630;
+      --text: #f4f4f6;
+      --muted: #9898a6;
+      --accent: #ffffff;
+      --accent-ink: #09090b;
       --green: #22c55e;
       --green-bg: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
       --amber: #f59e0b;
       --amber-bg: rgba(245, 158, 11, 0.14);
-      --red: #f43f5e;
-      --red-bg: rgba(244, 63, 94, 0.14);
       --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
       --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(900px 420px at 15% -10%, rgba(225, 29, 72, 0.14), transparent 60%),
-        radial-gradient(700px 380px at 90% 0%, rgba(59, 130, 246, 0.10), transparent 55%),
-        var(--bg);
+    html, body {
+      background: var(--bg);
       color: var(--text);
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
+    html[lang="ar"] body {
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+    }
 
-    html[dir="rtl"] body { font-family: 'Cairo', 'Inter', system-ui, sans-serif; }
-    .hidden { display: none !important; }
+    button, input, select, textarea { font-family: inherit; }
 
     /* Animations */
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .anim-fade-up { animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .anim-pop { animation: popIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fade-up { animation: fadeUp 0.28s ease both; }
 
     /* Login */
-    .login-wrap {
+    #loginScreen {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      position: relative;
+      background: radial-gradient(circle at top, #171722 0%, #09090b 60%);
     }
-    .login-lang { position: fixed; top: 18px; right: 18px; z-index: 20; }
-    html[dir="rtl"] .login-lang { right: auto; left: 18px; }
-
-    .login-box {
+    .login-card {
       width: 100%;
       max-width: 400px;
       background: var(--surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 36px 28px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 18px;
+      padding: 32px 26px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.35s ease;
     }
-    .brand-mark {
-      text-align: center;
-      font-size: 28px;
+    .brand-logo {
+      font-size: 26px;
       font-weight: 800;
-      letter-spacing: 5px;
+      letter-spacing: 6px;
+      text-align: center;
       margin-bottom: 6px;
-      background: linear-gradient(135deg, #fff 40%, #94a3b8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
     }
-    .login-sub {
+    .brand-sub {
       text-align: center;
       color: var(--muted);
       font-size: 13px;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
     .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
     .field input {
       width: 100%;
-      padding: 13px 14px;
-      border-radius: 10px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      background: rgba(7, 9, 14, 0.85);
       color: var(--text);
-      font-size: 14px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .field input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
-    }
-    .login-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
+      padding: 12px 14px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), #be123c);
-      color: #fff;
-      font-weight: 700;
-      font-size: 15px;
-      font-family: inherit;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
-      margin-top: 4px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
     }
-    .login-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(225, 29, 72, 0.35); }
-    .login-btn:active { transform: translateY(0); }
-    .err-msg { color: #fb7185; text-align: center; font-size: 13px; margin-top: 12px; min-height: 18px; }
+    .field input:focus { border-color: #66667a; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.18s, border-color 0.18s, opacity 0.18s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #22222c; border-color: #3a3a4a; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #e6e6eb; border-color: #e6e6eb; }
+    .btn-danger {
+      background: var(--red-bg);
+      color: #ff6b6b;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-full { width: 100%; padding: 12px; font-size: 14px; }
 
-    /* Navbar */
-    .navbar {
+    .error-text {
+      color: #ff6b6b;
+      font-size: 12px;
+      margin-top: 10px;
+      text-align: center;
+      min-height: 16px;
+    }
+
+    /* App Shell */
+    #appScreen { display: none; min-height: 100vh; padding-bottom: 40px; }
+    .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(11, 15, 25, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      z-index: 30;
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 22px;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
-    .nav-brand {
+    .topbar-brand {
       display: flex;
       align-items: center;
       gap: 10px;
     }
-    .nav-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-    }
-    .nav-brand h1 {
-      font-size: 16px;
+    .topbar-brand strong {
+      font-size: 17px;
+      letter-spacing: 4px;
       font-weight: 800;
-      letter-spacing: 2px;
     }
-    .nav-brand span {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.3px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      background: rgba(7, 9, 14, 0.7);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      padding: 8px 15px;
-      border-radius: 7px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
-      font-family: inherit;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-    .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.32);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .lang-btn {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: inherit;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-    .lang-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--border-strong); }
-
-    .logout-btn {
-      background: rgba(244, 63, 94, 0.12);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.26);
-      padding: 7px 13px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: inherit;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-    .logout-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    /* Container & Stats */
-    .container {
-      max-width: 1420px;
-      margin: 22px auto 40px;
-      padding: 0 18px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .stat-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
-    .stat-card h4 {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 10px;
-    }
-    html[dir="rtl"] .stat-card h4 { text-transform: none; letter-spacing: 0; font-size: 13px; }
-    .stat-card .val {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
-    .profit-card { border-color: rgba(34, 197, 94, 0.28); background: linear-gradient(160deg, rgba(34, 197, 94, 0.08), var(--surface-solid)); }
-    .profit-val { color: var(--green); }
-
-    /* Panel / Table Card */
-    .section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-    .section-header {
-      padding: 18px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--border);
-    }
-    .section-title h3 { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
-    .section-title p { color: var(--muted); font-size: 12.5px; }
-
-    .refresh-btn {
-      background: rgba(59, 130, 246, 0.14);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12.5px;
-      font-weight: 700;
-      font-family: inherit;
-      transition: all 0.2s;
-    }
-    .refresh-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 960px; }
-    th, td {
-      padding: 13px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
-    html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
-    th {
-      background: rgba(7, 9, 14, 0.55);
-      color: var(--muted);
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      white-space: nowrap;
-    }
-    html[dir="rtl"] th { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
-    tbody tr { transition: background 0.15s ease; }
-    tbody tr:hover { background: var(--surface-hover); }
-    tbody tr:last-child td { border-bottom: none; }
-
-    .cust-name { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
-    .cust-meta { color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .items-pre {
-      white-space: pre-wrap;
-      font-size: 12.5px;
-      color: #e2e8f0;
-      max-width: 240px;
-      line-height: 1.45;
-      background: rgba(7, 9, 14, 0.5);
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    input.edit-num {
-      width: 78px;
-      padding: 7px 8px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: #07090e;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 13px;
-      font-family: inherit;
-      text-align: center;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    input.edit-num:focus { border-color: var(--accent); }
-
-    select.status-sel {
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: #07090e;
-      color: var(--text);
-      font-size: 12.5px;
-      font-family: inherit;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
-    select.status-sel:focus { border-color: var(--accent); }
-
-    .action-stack { display: flex; flex-direction: column; gap: 6px; min-width: 82px; }
-    .save-btn {
-      background: var(--green-bg);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 12px;
-      font-family: inherit;
-      transition: all 0.18s;
-    }
-    .save-btn:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
-    .del-btn {
-      background: var(--red-bg);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.3);
-      padding: 6px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 12px;
-      font-family: inherit;
-      transition: all 0.18s;
-    }
-    .del-btn:hover { background: #e11d48; color: #fff; border-color: #e11d48; }
-
-    .badge {
+    .net-badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: #4ade80;
+    }
+    .net-badge.offline {
+      background: var(--amber-bg);
+      color: #fbbf24;
+    }
+    .net-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      animation: fadeUp 0.28s ease both;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .kpi-value.green { color: #4ade80; }
+    .kpi-value.blue { color: #60a5fa; }
+    .kpi-value.amber { color: #fbbf24; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-box:focus { border-color: #555568; }
+    .filter-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Table */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
       white-space: nowrap;
     }
-    .b-ok { background: var(--green-bg); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.25); }
-    .b-restock { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.25); }
-    .b-soldout { background: var(--red-bg); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.25); }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .items-text {
+      white-space: pre-line;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #d4d4dc;
+      max-width: 240px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .num-input {
+      width: 86px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+    .num-input:focus { border-color: #66667a; }
+    .status-select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    .status-select.st-active { border-color: rgba(59, 130, 246, 0.4); color: #93c5fd; }
+    .status-select.st-done { border-color: rgba(34, 197, 94, 0.4); color: #86efac; }
+    .status-select.st-cancel { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+    .profit-pos { color: #4ade80; font-weight: 800; }
+    .profit-neg { color: #f87171; font-weight: 800; }
+    .profit-zero { color: var(--muted); font-weight: 700; }
+
+    /* Inventory grid */
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .inv-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.25s ease both;
+    }
+    .inv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .inv-title { font-weight: 700; font-size: 14px; line-height: 1.35; }
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--green-bg); color: #4ade80; }
+    .badge-restock { background: var(--amber-bg); color: #fbbf24; }
+    .badge-sold { background: var(--red-bg); color: #f87171; }
+    .sizes-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .size-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .size-box label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .size-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      outline: none;
+    }
+    .inv-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
 
     .empty-state {
-      text-align: center;
       padding: 42px 20px;
+      text-align: center;
       color: var(--muted);
       font-size: 14px;
     }
 
     /* Toast */
-    .toast {
+    #toast {
       position: fixed;
-      bottom: 22px;
+      bottom: 20px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #1e293b;
+      transform: translateX(-50%) translateY(80px);
+      background: #1c1c26;
       color: #fff;
-      border: 1px solid var(--border-strong);
+      border: 1px solid #333344;
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      box-shadow: var(--shadow);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 100;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
-    /* Responsive */
-    @media (max-width: 980px) {
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 640px) {
-      .navbar { padding: 12px 14px; }
-      .nav-brand span { display: none; }
-      .tabs { order: 3; width: 100%; justify-content: center; }
-      .tab-btn { flex: 1; text-align: center; padding: 8px 10px; font-size: 12.5px; }
-      .container { padding: 0 12px; margin-top: 16px; }
-      .stat-card { padding: 15px; }
-      .stat-card .val { font-size: 21px; }
-      .section-header { padding: 14px 15px; }
+    @media (max-width: 520px) {
+      .kpi-value { font-size: 18px; }
+      .topbar-brand strong { font-size: 14px; letter-spacing: 3px; }
+      .tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      .tab-btn { text-align: center; }
     }
   </style>
 </head>
 <body>
 
   <!-- Login Screen -->
-  <div id="loginView" class="login-wrap">
-    <button class="lang-btn login-lang" onclick="toggleLang()" id="langBtnLogin">عربي</button>
-    <div class="login-box anim-pop">
-      <div class="brand-mark">Λ И G E Я</div>
-      <div class="login-sub" id="t_loginSub">Private Orders, Profit & Inventory System</div>
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="brand-logo">Λ И G E Я</div>
+      <div class="brand-sub" data-i18n="loginSub">Admin Orders &amp; Inventory Panel</div>
       <form id="loginForm">
         <div class="field">
-          <input type="email" id="email" placeholder="Email address" required>
+          <label data-i18n="email">Email</label>
+          <input type="email" id="loginEmail" required autocomplete="email" placeholder="admin@anger-wear.online" />
         </div>
         <div class="field">
-          <input type="password" id="password" placeholder="Password" required>
+          <label data-i18n="password">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" />
         </div>
-        <button type="submit" class="login-btn" id="t_loginBtn">Sign In</button>
-        <div id="errMsg" class="err-msg"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="loginBtn" data-i18n="signIn">Sign In</button>
+        <div class="error-text" id="loginError"></div>
       </form>
+      <div style="text-align:center; margin-top:16px;">
+        <button type="button" class="btn btn-sm" id="loginLangBtn">عربي</button>
+      </div>
     </div>
   </div>
 
-  <!-- Admin Dashboard -->
-  <div id="adminView" class="hidden">
-    <header class="navbar">
-      <div class="nav-brand">
-        <div class="nav-dot"></div>
-        <h1>Λ И G E Я</h1>
-        <span id="t_navTag">Admin Panel</span>
-      </div>
-
-      <nav class="tabs">
-        <button class="tab-btn active" id="tabOrdersBtn" onclick="switchTab('orders')">Orders & Profit</button>
-        <button class="tab-btn" id="tabInvBtn" onclick="switchTab('inventory')">Inventory & Sizes</button>
-      </nav>
-
-      <div class="nav-actions">
-        <button class="lang-btn" onclick="toggleLang()" id="langBtnNav">عربي</button>
-        <button class="logout-btn" onclick="logout()" id="t_logout">Logout</button>
+  <!-- App Screen -->
+  <div id="appScreen">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <strong>Λ И G E Я</strong>
+          <span class="net-badge" id="netBadge"><span class="net-dot"></span><span id="netText">Online</span></span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-sm" id="refreshBtn" data-i18n="refresh">Refresh</button>
+          <button class="btn btn-sm" id="langBtn">عربي</button>
+          <button class="btn btn-sm btn-danger" id="logoutBtn" data-i18n="logout">Logout</button>
+        </div>
       </div>
     </header>
 
-    <!-- Orders Section -->
-    <main class="container anim-fade-up" id="ordersSection">
-      <div class="stats">
-        <div class="stat-card">
-          <h4 id="t_statOrders">Total Orders</h4>
-          <div class="val" id="totalOrders">0</div>
-        </div>
-        <div class="stat-card">
-          <h4 id="t_statSales">Actual Sales</h4>
-          <div class="val" id="totalSales">0 EGP</div>
-        </div>
-        <div class="stat-card">
-          <h4 id="t_statCost">Total Product Cost</h4>
-          <div class="val" id="totalCost">0 EGP</div>
-        </div>
-        <div class="stat-card profit-card">
-          <h4 id="t_statProfit">Net Profit</h4>
-          <div class="val profit-val" id="totalProfit">0 EGP</div>
-        </div>
+    <main class="container">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="orders" data-i18n="tabOrders">Orders &amp; Profit</button>
+        <button class="tab-btn" data-tab="inventory" data-i18n="tabInventory">Inventory &amp; Sizes</button>
       </div>
 
-      <div class="section">
-        <div class="section-header">
-          <div class="section-title">
-            <h3 id="t_ordersTitle">anger-wear.online Orders</h3>
-            <p id="t_ordersDesc">Cancelled, returned, or deleted orders automatically restock inventory.</p>
+      <!-- Orders Tab -->
+      <section id="tab-orders" class="fade-up">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiOrders">Active Orders</div>
+            <div class="kpi-value" id="kpiOrders">0</div>
           </div>
-          <button class="refresh-btn" onclick="loadOrders()" id="t_refreshOrders">Refresh Orders</button>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiSales">Total Sales</div>
+            <div class="kpi-value blue" id="kpiSales">0 EGP</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiCost">Total Cost</div>
+            <div class="kpi-value amber" id="kpiCost">0 EGP</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiProfit">Net Profit</div>
+            <div class="kpi-value green" id="kpiProfit">0 EGP</div>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th id="th_date">Date</th>
-                <th id="th_customer">Customer</th>
-                <th id="th_items">Items & Sizes</th>
-                <th id="th_origCost">Product Cost</th>
-                <th id="th_webPrice">Site Price</th>
-                <th id="th_finalPrice">Final Price</th>
-                <th id="th_profit">Net Profit</th>
-                <th id="th_status">Status</th>
-                <th id="th_actions">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="ordersTable"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
 
-    <!-- Inventory Section -->
-    <main class="container hidden anim-fade-up" id="inventorySection">
-      <div class="section">
-        <div class="section-header">
-          <div class="section-title">
-            <h3 id="t_invTitle">Inventory Management</h3>
-            <p id="t_invDesc">When a product reaches 0 total stock, your website automatically displays RESTOCKING or SOLD OUT.</p>
+        <div class="toolbar">
+          <input type="text" id="orderSearch" class="search-box" data-i18n-placeholder="searchOrders" placeholder="Search name, phone, item..." />
+          <select id="statusFilter" class="filter-select">
+            <option value="ALL" data-i18n="allStatuses">All Statuses</option>
+            <option value="جديد" data-i18n="stNew">New</option>
+            <option value="تم التأكيد" data-i18n="stConfirmed">Confirmed</option>
+            <option value="تم الشحن" data-i18n="stShipped">Shipped</option>
+            <option value="تم التسليم" data-i18n="stDelivered">Delivered</option>
+            <option value="ملغي" data-i18n="stCancelled">Cancelled</option>
+            <option value="مرتجع" data-i18n="stReturned">Returned</option>
+          </select>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n="colCustomer">Customer</th>
+                  <th data-i18n="colItems">Items</th>
+                  <th data-i18n="colCost">Cost</th>
+                  <th data-i18n="colPrice">Final Price</th>
+                  <th data-i18n="colProfit">Net Profit</th>
+                  <th data-i18n="colStatus">Status</th>
+                  <th data-i18n="colActions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
           </div>
-          <button class="refresh-btn" onclick="loadInventory()" id="t_refreshInv">Refresh Inventory</button>
+          <div class="empty-state" id="ordersEmpty" style="display:none;" data-i18n="noOrders">No orders found.</div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th id="th_prod">Product</th>
-                <th>M</th>
-                <th>L</th>
-                <th>XL</th>
-                <th>XXL</th>
-                <th id="th_total">Total</th>
-                <th id="th_liveStatus">Website Status</th>
-                <th id="th_whenEmpty">When Out of Stock</th>
-                <th id="th_invSave">Save</th>
-              </tr>
-            </thead>
-            <tbody id="inventoryTable"></tbody>
-          </table>
-        </div>
-      </div>
+      </section>
+
+      <!-- Inventory Tab -->
+      <section id="tab-inventory" class="fade-up" style="display:none;">
+        <div class="inv-grid" id="inventoryGrid"></div>
+        <div class="empty-state" id="inventoryEmpty" style="display:none;" data-i18n="noInventory">No inventory items found.</div>
+      </section>
     </main>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast"></div>
 
-<script>
-  const SUPABASE_URL = 'https://rsxuwmcxoycmbvokvcyx.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_Ho-beZPA_drVhgHp0tX_RQ_DSp0sqmC';
-  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  <script>
+    const SUPABASE_URL = 'https://rsxuwmcxoycmbvokvcyx.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Ho-beZPA_drVhgHp0tX_RQ_DSp0sqmC';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const KNOWN_PRODUCTS = [
-    { id: 5, name: 'zip-upBoxy Fit' },
-    { id: 19, name: 'Round Box Fit' },
-    { id: 6, name: 'Boxy Fit Hoodie' },
-    { id: 11, name: 'Balloon Fit Pants' },
-    { id: 1, name: 'Anger COMPRESSION DROP 01' },
-    { id: 2, name: 'Anger COMPRESSION DROP 02' },
-    { id: 3, name: 'BAT MAN COMPRESSION DROP 03' },
-    { id: 4, name: 'BAT MAN COMPRESSION DROP 04' },
-    { id: 7, name: 'Anger suit' }
-  ];
+    const CACHE_KEYS = {
+      orders: 'anger_cache_orders_v1',
+      inventory: 'anger_cache_inventory_v1',
+      lang: 'anger_lang'
+    };
 
-  // Canonical DB status values kept in Arabic for 100% compatibility with existing rows
-  const STATUS_KEYS = ['جديد', 'تم التأكيد', 'تم الشحن', 'تم التسليم', 'ملغي', 'مرتجع'];
+    const INACTIVE_STATUSES = ['ملغي', 'مرتجع'];
+    const STATUS_LIST = ['جديد', 'تم التأكيد', 'تم الشحن', 'تم التسليم', 'ملغي', 'مرتجع'];
 
-  const I18N = {
-    en: {
-      dir: 'ltr',
-      toggleLabel: 'عربي',
-      loginSub: 'Private Orders, Profit & Inventory System',
-      emailPh: 'Email address',
-      passPh: 'Password',
-      loginBtn: 'Sign In',
-      loginErr: 'Invalid email or password.',
-      navTag: 'Admin Panel',
-      tabOrders: 'Orders & Profit',
-      tabInv: 'Inventory & Sizes',
-      logout: 'Logout',
-      statOrders: 'Total Orders',
-      statSales: 'Actual Sales',
-      statCost: 'Total Product Cost',
-      statProfit: 'Net Profit',
-      ordersTitle: 'anger-wear.online Orders',
-      ordersDesc: 'Cancelled, returned, or deleted orders automatically restock inventory.',
-      refreshOrders: 'Refresh Orders',
-      th_date: 'Date',
-      th_customer: 'Customer',
-      th_items: 'Items & Sizes',
-      th_origCost: 'Product Cost',
-      th_webPrice: 'Site Price',
-      th_finalPrice: 'Final Price',
-      th_profit: 'Net Profit',
-      th_status: 'Status',
-      th_actions: 'Actions',
-      save: 'Save',
-      del: 'Delete',
-      confirmDel: 'Permanently delete this order? Active orders will be restocked automatically.',
-      invTitle: 'Inventory Management',
-      invDesc: 'When a product reaches 0 total stock, your website automatically displays RESTOCKING or SOLD OUT.',
-      refreshInv: 'Refresh Inventory',
-      th_prod: 'Product',
-      th_total: 'Total',
-      th_liveStatus: 'Website Status',
-      th_whenEmpty: 'When Out of Stock',
-      th_invSave: 'Save',
-      inStock: 'In Stock',
-      optRestock: 'Restock (RESTOCKING)',
-      optSoldOut: 'One-time (SOLD OUT)',
-      currency: 'EGP',
-      emptyOrders: 'No orders yet.',
-      savedOrder: 'Order updated & synced',
-      deletedOrder: 'Order deleted',
-      savedInv: 'Inventory updated on website',
-      statusLabels: {
-        'جديد': 'New',
-        'تم التأكيد': 'Confirmed',
-        'تم الشحن': 'Shipped',
-        'تم التسليم': 'Delivered',
-        'ملغي': 'Cancelled',
-        'مرتجع': 'Returned'
+    const I18N = {
+      en: {
+        loginSub: 'Admin Orders & Inventory Panel',
+        email: 'Email',
+        password: 'Password',
+        signIn: 'Sign In',
+        refresh: 'Refresh',
+        logout: 'Logout',
+        tabOrders: 'Orders & Profit',
+        tabInventory: 'Inventory & Sizes',
+        kpiOrders: 'Active Orders',
+        kpiSales: 'Total Sales',
+        kpiCost: 'Total Cost',
+        kpiProfit: 'Net Profit',
+        searchOrders: 'Search name, phone, item...',
+        allStatuses: 'All Statuses',
+        stNew: 'New',
+        stConfirmed: 'Confirmed',
+        stShipped: 'Shipped',
+        stDelivered: 'Delivered',
+        stCancelled: 'Cancelled',
+        stReturned: 'Returned',
+        colCustomer: 'Customer',
+        colItems: 'Items',
+        colCost: 'Cost',
+        colPrice: 'Final Price',
+        colProfit: 'Net Profit',
+        colStatus: 'Status',
+        colActions: 'Actions',
+        noOrders: 'No orders found.',
+        noInventory: 'No inventory items found.',
+        save: 'Save',
+        del: 'Delete',
+        restockPlan: 'Restocking soon',
+        inStock: 'In Stock',
+        restocking: 'Restocking',
+        soldOut: 'Sold Out',
+        total: 'Total',
+        online: 'Online',
+        offline: 'Offline (Cached)',
+        savedOk: 'Saved successfully',
+        deletedOk: 'Order deleted & stock restored',
+        offlineErr: 'You are offline — connect to save changes',
+        confirmDelete: 'Delete this order? Active order stock will be restored.',
+        toggleLang: 'عربي',
+        currency: 'EGP',
+        loadedCache: 'Showing cached data (offline)'
+      },
+      ar: {
+        loginSub: 'لوحة تحكم الطلبات والمخزون',
+        email: 'البريد الإلكتروني',
+        password: 'كلمة المرور',
+        signIn: 'تسجيل الدخول',
+        refresh: 'تحديث',
+        logout: 'خروج',
+        tabOrders: 'الطلبات والأرباح',
+        tabInventory: 'المخزون والمقاسات',
+        kpiOrders: 'الطلبات النشطة',
+        kpiSales: 'إجمالي المبيعات',
+        kpiCost: 'إجمالي التكلفة',
+        kpiProfit: 'صافي الربح',
+        searchOrders: 'ابحث بالاسم أو الرقم أو القطعة...',
+        allStatuses: 'كل الحالات',
+        stNew: 'جديد',
+        stConfirmed: 'تم التأكيد',
+        stShipped: 'تم الشحن',
+        stDelivered: 'تم التسليم',
+        stCancelled: 'ملغي',
+        stReturned: 'مرتجع',
+        colCustomer: 'العميل',
+        colItems: 'المنتجات',
+        colCost: 'التكلفة',
+        colPrice: 'سعر البيع',
+        colProfit: 'صافي الربح',
+        colStatus: 'الحالة',
+        colActions: 'إجراءات',
+        noOrders: 'لا توجد طلبات.',
+        noInventory: 'لا توجد منتجات في المخزون.',
+        save: 'حفظ',
+        del: 'حذف',
+        restockPlan: 'هيتوفر قريباً',
+        inStock: 'متوفر',
+        restocking: 'قريباً',
+        soldOut: 'نفذت الكمية',
+        total: 'الإجمالي',
+        online: 'متصل',
+        offline: 'أوفلاين (محفوظ)',
+        savedOk: 'تم الحفظ بنجاح',
+        deletedOk: 'تم حذف الطلب وإرجاع المخزون',
+        offlineErr: 'أنت أوفلاين — اتصل بالنت لحفظ التعديلات',
+        confirmDelete: 'هل تريد حذف هذا الطلب؟ سيتم إرجاع قطعه للمخزون إذا كان نشطاً.',
+        toggleLang: 'EN',
+        currency: 'ج',
+        loadedCache: 'عرض آخر بيانات محفوظة (أوفلاين)'
       }
-    },
-    ar: {
-      dir: 'rtl',
-      toggleLabel: 'EN',
-      loginSub: 'نظام إدارة الطلبات والأرباح والمخزون الخاص',
-      emailPh: 'البريد الإلكتروني',
-      passPh: 'كلمة المرور',
-      loginBtn: 'دخول للسيستم',
-      loginErr: 'بيانات الدخول غير صحيحة!',
-      navTag: 'لوحة الإدارة',
-      tabOrders: 'الطلبات والأرباح',
-      tabInv: 'المخزون والمقاسات',
-      logout: 'تسجيل خروج',
-      statOrders: 'إجمالي الطلبات',
-      statSales: 'المبيعات الفعلية',
-      statCost: 'تكلفة المنتجات',
-      statProfit: 'صافي الربح الكلي',
-      ordersTitle: 'أوردرات موقع anger-wear.online',
-      ordersDesc: 'عند إلغاء أو إرجاع أو حذف أي أوردر ترجع القطع للمخزون تلقائياً.',
-      refreshOrders: 'تحديث الطلبات',
-      th_date: 'التاريخ',
-      th_customer: 'العميل',
-      th_items: 'المنتجات والمقاسات',
-      th_origCost: 'تمن البرودكت الأصلي',
-      th_webPrice: 'سعر الموقع',
-      th_finalPrice: 'السعر بعد التعديل',
-      th_profit: 'صافي الربح',
-      th_status: 'الحالة',
-      th_actions: 'إجراء',
-      save: 'حفظ',
-      del: 'حذف',
-      confirmDel: 'حذف هذا الطلب نهائياً؟ (الطلبات الشغالة سترجع للمخزون تلقائياً)',
-      invTitle: 'إدارة المخزون والمقاسات',
-      invDesc: 'عند وصول إجمالي مقاسات أي منتج إلى 0، الموقع يعرض RESTOCKING أو SOLD OUT تلقائياً.',
-      refreshInv: 'تحديث المخزون',
-      th_prod: 'المنتج',
-      th_total: 'الإجمالي',
-      th_liveStatus: 'الحالة على الموقع',
-      th_whenEmpty: 'عند نفاد الكمية',
-      th_invSave: 'حفظ',
-      inStock: 'متاح',
-      optRestock: 'ناوي أرجعه (RESTOCKING)',
-      optSoldOut: 'مش هيتكرر (SOLD OUT)',
-      currency: 'ج',
-      emptyOrders: 'لا توجد طلبات حتى الآن.',
-      savedOrder: 'تم حفظ وتحديث الأوردر',
-      deletedOrder: 'تم حذف الأوردر',
-      savedInv: 'تم تحديث المخزون والموقع',
-      statusLabels: {
-        'جديد': 'جديد',
-        'تم التأكيد': 'تم التأكيد',
-        'تم الشحن': 'تم الشحن',
-        'تم التسليم': 'تم التسليم',
-        'ملغي': 'ملغي',
-        'مرتجع': 'مرتجع'
+    };
+
+    const STATUS_LABEL_KEY = {
+      'جديد': 'stNew',
+      'تم التأكيد': 'stConfirmed',
+      'تم الشحن': 'stShipped',
+      'تم التسليم': 'stDelivered',
+      'ملغي': 'stCancelled',
+      'مرتجع': 'stReturned'
+    };
+
+    let currentLang = localStorage.getItem(CACHE_KEYS.lang) || 'en';
+    let ordersData = [];
+    let inventoryData = [];
+    let toastTimer = null;
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || key;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function updateOnlineBadge() {
+      const online = navigator.onLine;
+      const badge = document.getElementById('netBadge');
+      const text = document.getElementById('netText');
+      if (online) {
+        badge.classList.remove('offline');
+        text.textContent = t('online');
+      } else {
+        badge.classList.add('offline');
+        text.textContent = t('offline');
       }
     }
-  };
 
-  let currentLang = localStorage.getItem('anger_lang') || 'en';
-  let currentTab = 'orders';
-  let toastTimer = null;
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(CACHE_KEYS.lang, lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
-  }
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
 
-  function applyLanguage() {
-    const t = I18N[currentLang];
-    document.documentElement.lang = currentLang;
-    document.documentElement.dir = t.dir;
-
-    document.getElementById('langBtnLogin').textContent = t.toggleLabel;
-    document.getElementById('langBtnNav').textContent = t.toggleLabel;
-    document.getElementById('t_loginSub').textContent = t.loginSub;
-    document.getElementById('email').placeholder = t.emailPh;
-    document.getElementById('password').placeholder = t.passPh;
-    document.getElementById('t_loginBtn').textContent = t.loginBtn;
-    document.getElementById('t_navTag').textContent = t.navTag;
-    document.getElementById('tabOrdersBtn').textContent = t.tabOrders;
-    document.getElementById('tabInvBtn').textContent = t.tabInv;
-    document.getElementById('t_logout').textContent = t.logout;
-
-    document.getElementById('t_statOrders').textContent = t.statOrders;
-    document.getElementById('t_statSales').textContent = t.statSales;
-    document.getElementById('t_statCost').textContent = t.statCost;
-    document.getElementById('t_statProfit').textContent = t.statProfit;
-
-    document.getElementById('t_ordersTitle').textContent = t.ordersTitle;
-    document.getElementById('t_ordersDesc').textContent = t.ordersDesc;
-    document.getElementById('t_refreshOrders').textContent = t.refreshOrders;
-    document.getElementById('th_date').textContent = t.th_date;
-    document.getElementById('th_customer').textContent = t.th_customer;
-    document.getElementById('th_items').textContent = t.th_items;
-    document.getElementById('th_origCost').textContent = t.th_origCost;
-    document.getElementById('th_webPrice').textContent = t.th_webPrice;
-    document.getElementById('th_finalPrice').textContent = t.th_finalPrice;
-    document.getElementById('th_profit').textContent = t.th_profit;
-    document.getElementById('th_status').textContent = t.th_status;
-    document.getElementById('th_actions').textContent = t.th_actions;
-
-    document.getElementById('t_invTitle').textContent = t.invTitle;
-    document.getElementById('t_invDesc').textContent = t.invDesc;
-    document.getElementById('t_refreshInv').textContent = t.refreshInv;
-    document.getElementById('th_prod').textContent = t.th_prod;
-    document.getElementById('th_total').textContent = t.th_total;
-    document.getElementById('th_liveStatus').textContent = t.th_liveStatus;
-    document.getElementById('th_whenEmpty').textContent = t.th_whenEmpty;
-    document.getElementById('th_invSave').textContent = t.th_invSave;
-  }
-
-  function toggleLang() {
-    currentLang = currentLang === 'en' ? 'ar' : 'en';
-    localStorage.setItem('anger_lang', currentLang);
-    applyLanguage();
-    if (!document.getElementById('adminView').classList.contains('hidden')) {
-      if (currentTab === 'orders') loadOrders();
-      else loadInventory();
+      document.getElementById('langBtn').textContent = t('toggleLang');
+      document.getElementById('loginLangBtn').textContent = t('toggleLang');
+      updateOnlineBadge();
+      renderOrders();
+      renderInventory();
     }
-  }
 
-  async function adjustInventoryFromDetails(detailsText, direction) {
-    if (!detailsText) return;
-    const lines = detailsText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const matched = KNOWN_PRODUCTS.find(p => line.toLowerCase().includes(p.name.toLowerCase()));
-      if (!matched) continue;
-
-      const combined = line + ' ' + (lines[i + 1] || '');
-      const sizeMatch = combined.match(/المقاس\s*[:\-]?\s*(XXL|XL|L|M)\b/i) || combined.match(/\b(XXL|XL|L|M)\b/i);
-      const qtyMatch = combined.match(/(?:x|×|qty[:\s]*)\s*(\d+)/i);
-      const size = sizeMatch ? sizeMatch[1].toUpperCase() : 'M';
-      const qty = (qtyMatch ? (parseInt(qtyMatch[1], 10) || 1) : 1) * direction;
-
-      const col = size === 'M' ? 'size_m' : size === 'L' ? 'size_l' : size === 'XL' ? 'size_xl' : 'size_xxl';
-      const { data: inv } = await db.from('inventory').select(col).eq('product_id', matched.id).single();
-      if (!inv) continue;
-
-      const newQty = Math.max(0, (Number(inv[col]) || 0) + qty);
-      await db.from('inventory').update({ [col]: newQty, updated_at: new Date().toISOString() }).eq('product_id', matched.id);
+    function fmtMoney(n) {
+      const val = Number(n) || 0;
+      return `${val.toLocaleString('en-US')} ${t('currency')}`;
     }
-  }
 
-  function switchTab(tab) {
-    currentTab = tab;
-    const isOrders = tab === 'orders';
-    const ordSec = document.getElementById('ordersSection');
-    const invSec = document.getElementById('inventorySection');
-
-    ordSec.classList.toggle('hidden', !isOrders);
-    invSec.classList.toggle('hidden', isOrders);
-
-    // Re-trigger smooth animation
-    const activeSec = isOrders ? ordSec : invSec;
-    activeSec.classList.remove('anim-fade-up');
-    void activeSec.offsetWidth;
-    activeSec.classList.add('anim-fade-up');
-
-    document.getElementById('tabOrdersBtn').classList.toggle('active', isOrders);
-    document.getElementById('tabInvBtn').classList.toggle('active', !isOrders);
-    if (isOrders) loadOrders(); else loadInventory();
-  }
-
-  async function init() {
-    applyLanguage();
-    const { data: { session } } = await db.auth.getSession();
-    if (session) {
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('adminView').classList.remove('hidden');
-      loadOrders();
-    } else {
-      document.getElementById('loginView').classList.remove('hidden');
-      document.getElementById('adminView').classList.add('hidden');
+    function saveCache() {
+      try {
+        localStorage.setItem(CACHE_KEYS.orders, JSON.stringify(ordersData));
+        localStorage.setItem(CACHE_KEYS.inventory, JSON.stringify(inventoryData));
+      } catch (_) {}
     }
-  }
 
-  document.getElementById('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
-    const { error } = await db.auth.signInWithPassword({ email, password });
-    if (error) {
-      document.getElementById('errMsg').textContent = I18N[currentLang].loginErr;
-    } else {
-      document.getElementById('errMsg').textContent = '';
-      init();
+    function loadCache() {
+      try {
+        const o = localStorage.getItem(CACHE_KEYS.orders);
+        const i = localStorage.getItem(CACHE_KEYS.inventory);
+        if (o) ordersData = JSON.parse(o);
+        if (i) inventoryData = JSON.parse(i);
+      } catch (_) {}
     }
-  });
 
-  async function logout() {
-    await db.auth.signOut();
-    init();
-  }
+    async function loadAllData() {
+      if (!navigator.onLine) {
+        loadCache();
+        renderOrders();
+        renderInventory();
+        showToast(t('loadedCache'));
+        return;
+      }
 
-  async function loadOrders() {
-    const t = I18N[currentLang];
-    const { data, error } = await db.from('orders').select('*').order('id', { ascending: false });
-    if (error) return showToast(error.message);
+      try {
+        const [ordersRes, invRes] = await Promise.all([
+          sb.from('orders').select('*').order('id', { ascending: false }),
+          sb.from('inventory').select('*').order('product_id', { ascending: true })
+        ]);
 
-    let sales = 0, cost = 0, profit = 0;
-    const tbody = document.getElementById('ordersTable');
-    tbody.innerHTML = '';
+        if (ordersRes.error) throw ordersRes.error;
+        if (invRes.error) throw invRes.error;
 
-    if (!data || data.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="10" class="empty-state">${t.emptyOrders}</td></tr>`;
-    } else {
-      data.forEach(o => {
-        if (o.status !== 'ملغي' && o.status !== 'مرتجع') {
-          sales += Number(o.final_price);
-          cost += Number(o.original_cost);
-          profit += Number(o.net_profit);
-        }
+        ordersData = ordersRes.data || [];
+        inventoryData = invRes.data || [];
+        saveCache();
+        renderOrders();
+        renderInventory();
+      } catch (err) {
+        console.error(err);
+        loadCache();
+        renderOrders();
+        renderInventory();
+        showToast(t('loadedCache'));
+      }
+    }
 
-        const dateStr = new Date(o.created_at).toLocaleString(
-          currentLang === 'ar' ? 'ar-EG' : 'en-GB',
-          { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }
-        );
-        const profitColor = o.net_profit >= 0 ? '#22c55e' : '#f43f5e';
-        const statusOptions = STATUS_KEYS.map(key =>
-          `<option value="${key}" ${o.status === key ? 'selected' : ''}>${t.statusLabels[key]}</option>`
+    // Parse items_details and adjust inventory (delta = +1 to restock, -1 to deduct)
+    async function adjustInventoryFromDetails(itemsDetails, delta) {
+      if (!itemsDetails || !inventoryData.length) return;
+      const lines = String(itemsDetails).split('\n').map((l) => l.trim()).filter(Boolean);
+      const sizeMap = { M: 'size_m', L: 'size_l', XL: 'size_xl', XXL: 'size_xxl' };
+
+      for (let i = 0; i < lines.length; i++) {
+        const combined = (lines[i] + ' ' + (lines[i + 1] || '')).toLowerCase();
+        const matchInv = inventoryData.find((inv) => {
+          const name = (inv.product_name || inv.name || '').toLowerCase();
+          return name && lines[i].toLowerCase().includes(name);
+        });
+        if (!matchInv) continue;
+
+        const sizeMatch = combined.match(/(?:المقاس|size)\s*[:\-]?\s*(xxl|xl|l|m)\b/i);
+        const qtyMatch = combined.match(/(?:الكمية|qty|x)\s*[:\-]?\s*(\d+)/i);
+        const sizeKey = sizeMatch ? sizeMap[sizeMatch[1].toUpperCase()] : null;
+        const qty = qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10)) : 1;
+
+        if (!sizeKey) continue;
+        const currentQty = Number(matchInv[sizeKey]) || 0;
+        const newQty = Math.max(0, currentQty + delta * qty);
+
+        const { error } = await sb
+          .from('inventory')
+          .update({ [sizeKey]: newQty, updated_at: new Date().toISOString() })
+          .eq('product_id', matchInv.product_id);
+
+        if (!error) matchInv[sizeKey] = newQty;
+      }
+      saveCache();
+      renderInventory();
+    }
+
+    function renderKPIs() {
+      const active = ordersData.filter((o) => !INACTIVE_STATUSES.includes(o.status));
+      let totalSales = 0;
+      let totalCost = 0;
+      active.forEach((o) => {
+        totalSales += Number(o.final_price) || 0;
+        totalCost += Number(o.original_cost) || 0;
+      });
+      document.getElementById('kpiOrders').textContent = active.length;
+      document.getElementById('kpiSales').textContent = fmtMoney(totalSales);
+      document.getElementById('kpiCost').textContent = fmtMoney(totalCost);
+      document.getElementById('kpiProfit').textContent = fmtMoney(totalSales - totalCost);
+    }
+
+    function renderOrders() {
+      renderKPIs();
+      const body = document.getElementById('ordersBody');
+      const empty = document.getElementById('ordersEmpty');
+      const q = (document.getElementById('orderSearch').value || '').trim().toLowerCase();
+      const filter = document.getElementById('statusFilter').value;
+
+      const filtered = ordersData.filter((o) => {
+        if (filter !== 'ALL' && o.status !== filter) return false;
+        if (!q) return true;
+        const blob = `${o.id} ${o.customer_name || ''} ${o.phone || ''} ${o.alt_phone || ''} ${o.items_details || ''}`.toLowerCase();
+        return blob.includes(q);
+      });
+
+      if (!filtered.length) {
+        body.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      body.innerHTML = filtered.map((o) => {
+        const cost = Number(o.original_cost) || 0;
+        const price = Number(o.final_price) || 0;
+        const profit = price - cost;
+        const profitClass = profit > 0 ? 'profit-pos' : profit < 0 ? 'profit-neg' : 'profit-zero';
+        const stClass = INACTIVE_STATUSES.includes(o.status)
+          ? 'st-cancel'
+          : o.status === 'تم التسليم'
+          ? 'st-done'
+          : 'st-active';
+
+        const statusOptions = STATUS_LIST.map((s) =>
+          `<option value="${s}" ${o.status === s ? 'selected' : ''}>${t(STATUS_LABEL_KEY[s])}</option>`
         ).join('');
 
-        tbody.innerHTML += `
+        return `
           <tr>
-            <td style="font-weight:700; color:#94a3b8;">#${o.id}</td>
-            <td style="white-space:nowrap; font-size:12px; color:#94a3b8;">${dateStr}</td>
+            <td><strong>#${o.id}</strong></td>
             <td>
-              <div class="cust-name">${o.customer_name}</div>
-              <div class="cust-meta">
-                ${o.phone}${o.alt_phone ? ' · ' + o.alt_phone : ''}<br>
-                ${o.address}
-              </div>
+              <div style="font-weight:700;">${escapeHtml(o.customer_name || '-')}</div>
+              <div class="muted">${escapeHtml(o.phone || '')}${o.alt_phone ? ' / ' + escapeHtml(o.alt_phone) : ''}</div>
+              ${o.address ? `<div class="muted" style="max-width:190px;">${escapeHtml(o.address)}</div>` : ''}
             </td>
-            <td><div class="items-pre">${o.items_details}</div></td>
-            <td><input type="number" step="0.01" class="edit-num" id="cost-${o.id}" value="${o.original_cost}"></td>
-            <td style="white-space:nowrap; font-weight:600;">${o.website_price} ${t.currency}</td>
-            <td><input type="number" step="0.01" class="edit-num" id="price-${o.id}" value="${o.final_price}"></td>
-            <td style="white-space:nowrap; font-weight:800; font-size:14.5px; color:${profitColor};">${o.net_profit} ${t.currency}</td>
-            <td><select class="status-sel" id="status-${o.id}">${statusOptions}</select></td>
+            <td><div class="items-text">${escapeHtml(o.items_details || '-')}</div></td>
+            <td><input type="number" class="num-input" id="cost-${o.id}" value="${cost}" min="0" step="1" /></td>
+            <td><input type="number" class="num-input" id="price-${o.id}" value="${price}" min="0" step="1" /></td>
+            <td><span class="${profitClass}">${fmtMoney(profit)}</span></td>
             <td>
-              <div class="action-stack">
-                <button class="save-btn" onclick="updateOrder(${o.id})">${t.save}</button>
-                <button class="del-btn" onclick="deleteOrder(${o.id})">${t.del}</button>
+              <select class="status-select ${stClass}" onchange="changeOrderStatus(${o.id}, this.value)">
+                ${statusOptions}
+              </select>
+            </td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-primary" onclick="saveOrderNumbers(${o.id})">${t('save')}</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteOrder(${o.id})">${t('del')}</button>
               </div>
             </td>
           </tr>
         `;
+      }).join('');
+    }
+
+    function renderInventory() {
+      const grid = document.getElementById('inventoryGrid');
+      const empty = document.getElementById('inventoryEmpty');
+      if (!inventoryData.length) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      grid.innerHTML = inventoryData.map((item) => {
+        const m = Number(item.size_m) || 0;
+        const l = Number(item.size_l) || 0;
+        const xl = Number(item.size_xl) || 0;
+        const xxl = Number(item.size_xxl) || 0;
+        const total = m + l + xl + xxl;
+        const badgeClass = total > 0 ? 'badge-ok' : item.restock_planned ? 'badge-restock' : 'badge-sold';
+        const badgeText = total > 0 ? `${t('inStock')} (${total})` : item.restock_planned ? t('restocking') : t('soldOut');
+
+        return `
+          <div class="inv-card">
+            <div class="inv-head">
+              <div>
+                <div class="inv-title">${escapeHtml(item.product_name || item.name || 'Product #' + item.product_id)}</div>
+                <div class="muted">ID: ${item.product_id}</div>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="sizes-row">
+              <div class="size-box"><label>M</label><input type="number" min="0" id="inv-${item.product_id}-m" value="${m}" /></div>
+              <div class="size-box"><label>L</label><input type="number" min="0" id="inv-${item.product_id}-l" value="${l}" /></div>
+              <div class="size-box"><label>XL</label><input type="number" min="0" id="inv-${item.product_id}-xl" value="${xl}" /></div>
+              <div class="size-box"><label>XXL</label><input type="number" min="0" id="inv-${item.product_id}-xxl" value="${xxl}" /></div>
+            </div>
+            <div class="inv-footer">
+              <label class="toggle-label">
+                <input type="checkbox" id="inv-${item.product_id}-restock" ${item.restock_planned ? 'checked' : ''} />
+                <span>${t('restockPlan')}</span>
+              </label>
+              <button class="btn btn-sm btn-primary" onclick="saveInventoryItem(${item.product_id})">${t('save')}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveOrderNumbers(id) {
+      if (!navigator.onLine) return showToast(t('offlineErr'));
+      const cost = Number(document.getElementById(`cost-${id}`).value) || 0;
+      const price = Number(document.getElementById(`price-${id}`).value) || 0;
+
+      const { error } = await sb
+        .from('orders')
+        .update({ original_cost: cost, final_price: price })
+        .eq('id', id);
+
+      if (error) return showToast(error.message);
+      const ord = ordersData.find((o) => o.id === id);
+      if (ord) { ord.original_cost = cost; ord.final_price = price; }
+      saveCache();
+      renderOrders();
+      showToast(t('savedOk'));
+    }
+
+    async function changeOrderStatus(id, newStatus) {
+      if (!navigator.onLine) {
+        renderOrders();
+        return showToast(t('offlineErr'));
+      }
+      const ord = ordersData.find((o) => o.id === id);
+      if (!ord) return;
+      const oldStatus = ord.status;
+      if (oldStatus === newStatus) return;
+
+      const { error } = await sb
+        .from('orders')
+        .update({ status: newStatus })
+        .eq('id', id);
+
+      if (error) {
+        renderOrders();
+        return showToast(error.message);
+      }
+
+      const wasInactive = INACTIVE_STATUSES.includes(oldStatus);
+      const nowInactive = INACTIVE_STATUSES.includes(newStatus);
+
+      if (!wasInactive && nowInactive) {
+        await adjustInventoryFromDetails(ord.items_details, +1);
+      } else if (wasInactive && !nowInactive) {
+        await adjustInventoryFromDetails(ord.items_details, -1);
+      }
+
+      ord.status = newStatus;
+      saveCache();
+      renderOrders();
+      showToast(t('savedOk'));
+    }
+
+    async function deleteOrder(id) {
+      if (!navigator.onLine) return showToast(t('offlineErr'));
+      if (!confirm(t('confirmDelete'))) return;
+
+      const ord = ordersData.find((o) => o.id === id);
+      const { error } = await sb.from('orders').delete().eq('id', id);
+      if (error) return showToast(error.message);
+
+      if (ord && !INACTIVE_STATUSES.includes(ord.status)) {
+        await adjustInventoryFromDetails(ord.items_details, +1);
+      }
+
+      ordersData = ordersData.filter((o) => o.id !== id);
+      saveCache();
+      renderOrders();
+      showToast(t('deletedOk'));
+    }
+
+    async function saveInventoryItem(pid) {
+      if (!navigator.onLine) return showToast(t('offlineErr'));
+      const m = Math.max(0, Number(document.getElementById(`inv-${pid}-m`).value) || 0);
+      const l = Math.max(0, Number(document.getElementById(`inv-${pid}-l`).value) || 0);
+      const xl = Math.max(0, Number(document.getElementById(`inv-${pid}-xl`).value) || 0);
+      const xxl = Math.max(0, Number(document.getElementById(`inv-${pid}-xxl`).value) || 0);
+      const restock = document.getElementById(`inv-${pid}-restock`).checked;
+
+      const { error } = await sb
+        .from('inventory')
+        .update({
+          size_m: m,
+          size_l: l,
+          size_xl: xl,
+          size_xxl: xxl,
+          restock_planned: restock,
+          updated_at: new Date().toISOString()
+        })
+        .eq('product_id', pid);
+
+      if (error) return showToast(error.message);
+      const item = inventoryData.find((i) => i.product_id === pid);
+      if (item) {
+        item.size_m = m; item.size_l = l; item.size_xl = xl; item.size_xxl = xxl;
+        item.restock_planned = restock;
+      }
+      saveCache();
+      renderInventory();
+      showToast(t('savedOk'));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Auth & Init
+    async function checkSession() {
+      if (!navigator.onLine) {
+        loadCache();
+        if (ordersData.length || inventoryData.length) {
+          document.getElementById('loginScreen').style.display = 'none';
+          document.getElementById('appScreen').style.display = 'block';
+          renderOrders();
+          renderInventory();
+          showToast(t('loadedCache'));
+          return;
+        }
+      }
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appScreen').style.display = 'block';
+        await loadAllData();
+      } else {
+        document.getElementById('loginScreen').style.display = 'flex';
+        document.getElementById('appScreen').style.display = 'none';
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      errEl.textContent = '';
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        errEl.textContent = error.message;
+        return;
+      }
+      checkSession();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      checkSession();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', loadAllData);
+    document.getElementById('langBtn').addEventListener('click', () => applyLanguage(currentLang === 'en' ? 'ar' : 'en'));
+    document.getElementById('loginLangBtn').addEventListener('click', () => applyLanguage(currentLang === 'en' ? 'ar' : 'en'));
+    document.getElementById('orderSearch').addEventListener('input', renderOrders);
+    document.getElementById('statusFilter').addEventListener('change', renderOrders);
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.getElementById('tab-orders').style.display = tab === 'orders' ? 'block' : 'none';
+        document.getElementById('tab-inventory').style.display = tab === 'inventory' ? 'block' : 'none';
+      });
+    });
+
+    window.addEventListener('online', () => {
+      updateOnlineBadge();
+      loadAllData();
+    });
+    window.addEventListener('offline', updateOnlineBadge);
+
+    // Register Service Worker (PWA)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
-    document.getElementById('totalOrders').textContent = data ? data.length : 0;
-    document.getElementById('totalSales').textContent = `${sales} ${t.currency}`;
-    document.getElementById('totalCost').textContent = `${cost} ${t.currency}`;
-    document.getElementById('totalProfit').textContent = `${profit} ${t.currency}`;
-  }
-
-  async function updateOrder(id) {
-    const newCost = parseFloat(document.getElementById(`cost-${id}`).value) || 0;
-    const newPrice = parseFloat(document.getElementById(`price-${id}`).value) || 0;
-    const newStatus = document.getElementById(`status-${id}`).value;
-
-    const { data: oldOrder } = await db.from('orders').select('status, items_details').eq('id', id).single();
-    const wasInactive = oldOrder && (oldOrder.status === 'ملغي' || oldOrder.status === 'مرتجع');
-    const isNowInactive = (newStatus === 'ملغي' || newStatus === 'مرتجع');
-
-    const { error } = await db.from('orders')
-      .update({ original_cost: newCost, final_price: newPrice, status: newStatus })
-      .eq('id', id);
-
-    if (error) return showToast(error.message);
-
-    if (!wasInactive && isNowInactive && oldOrder?.items_details) {
-      await adjustInventoryFromDetails(oldOrder.items_details, 1);
-    } else if (wasInactive && !isNowInactive && oldOrder?.items_details) {
-      await adjustInventoryFromDetails(oldOrder.items_details, -1);
-    }
-
-    showToast(I18N[currentLang].savedOrder);
-    loadOrders();
-  }
-
-  async function deleteOrder(id) {
-    if (!confirm(I18N[currentLang].confirmDel)) return;
-
-    const { data: oldOrder } = await db.from('orders').select('status, items_details').eq('id', id).single();
-    const wasInactive = oldOrder && (oldOrder.status === 'ملغي' || oldOrder.status === 'مرتجع');
-
-    if (!wasInactive && oldOrder?.items_details) {
-      await adjustInventoryFromDetails(oldOrder.items_details, 1);
-    }
-
-    await db.from('orders').delete().eq('id', id);
-    showToast(I18N[currentLang].deletedOrder);
-    loadOrders();
-  }
-
-  async function loadInventory() {
-    const t = I18N[currentLang];
-    const { data, error } = await db.from('inventory').select('*').order('product_id');
-    if (error) return showToast(error.message);
-
-    const tbody = document.getElementById('inventoryTable');
-    tbody.innerHTML = '';
-
-    data.forEach(item => {
-      const total = (item.size_m || 0) + (item.size_l || 0) + (item.size_xl || 0) + (item.size_xxl || 0);
-      let badgeHtml = `<span class="badge b-ok">${t.inStock} (${total})</span>`;
-      if (total <= 0) {
-        badgeHtml = item.restock_planned
-          ? `<span class="badge b-restock">RESTOCKING</span>`
-          : `<span class="badge b-soldout">SOLD OUT</span>`;
-      }
-
-      tbody.innerHTML += `
-        <tr>
-          <td>
-            <div class="cust-name">${item.product_name}</div>
-            <div class="cust-meta">ID: ${item.product_id}</div>
-          </td>
-          <td><input type="number" min="0" class="edit-num" id="m-${item.product_id}" value="${item.size_m}"></td>
-          <td><input type="number" min="0" class="edit-num" id="l-${item.product_id}" value="${item.size_l}"></td>
-          <td><input type="number" min="0" class="edit-num" id="xl-${item.product_id}" value="${item.size_xl}"></td>
-          <td><input type="number" min="0" class="edit-num" id="xxl-${item.product_id}" value="${item.size_xxl}"></td>
-          <td style="font-weight:800;">${total}</td>
-          <td>${badgeHtml}</td>
-          <td>
-            <select class="status-sel" id="restock-${item.product_id}">
-              <option value="true" ${item.restock_planned ? 'selected' : ''}>${t.optRestock}</option>
-              <option value="false" ${!item.restock_planned ? 'selected' : ''}>${t.optSoldOut}</option>
-            </select>
-          </td>
-          <td><button class="save-btn" onclick="saveInventory(${item.product_id})">${t.save}</button></td>
-        </tr>
-      `;
-    });
-  }
-
-  async function saveInventory(pid) {
-    const size_m = Math.max(0, parseInt(document.getElementById(`m-${pid}`).value, 10) || 0);
-    const size_l = Math.max(0, parseInt(document.getElementById(`l-${pid}`).value, 10) || 0);
-    const size_xl = Math.max(0, parseInt(document.getElementById(`xl-${pid}`).value, 10) || 0);
-    const size_xxl = Math.max(0, parseInt(document.getElementById(`xxl-${pid}`).value, 10) || 0);
-    const restock_planned = document.getElementById(`restock-${pid}`).value === 'true';
-
-    const { error } = await db.from('inventory')
-      .update({ size_m, size_l, size_xl, size_xxl, restock_planned, updated_at: new Date().toISOString() })
-      .eq('product_id', pid);
-
-    if (!error) {
-      showToast(I18N[currentLang].savedInv);
-      loadInventory();
-    } else {
-      showToast(error.message);
-    }
-  }
-
-  init();
-</script>
+    applyLanguage(currentLang);
+    checkSession();
+  </script>
 </body>
 </html>
