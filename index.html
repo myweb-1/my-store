@@ -556,6 +556,7 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="orders" data-i18n="tabOrders">Orders &amp; Profit</button>
         <button class="tab-btn" data-tab="inventory" data-i18n="tabInventory">Inventory &amp; Sizes</button>
+        <button class="tab-btn" data-tab="promos" data-i18n="tabPromos">Promo Codes</button>
       </div>
       <section id="tab-orders" class="fade-up">
         <div class="kpi-grid">
@@ -610,11 +611,52 @@
         </div>
       </section>
       <section id="tab-inventory" class="fade-up" style="display:none;">
-        <div class="toolbar" style="justify-content:flex-end;">
+        <div class="toolbar" style="justify-content:space-between;">
+          <button class="btn btn-danger" id="deleteSelectedBtn" style="display:none;">Delete Selected (0)</button>
           <button class="btn btn-primary" id="openAddProdBtn" data-i18n="addProduct">+ Add Product</button>
         </div>
         <div class="inv-grid" id="inventoryGrid"></div>
         <div class="empty-state" id="inventoryEmpty" style="display:none;" data-i18n="noInventory">No inventory items found.</div>
+      </section>
+      <section id="tab-promos" class="fade-up" style="display:none;">
+        <div class="panel" style="padding:18px; margin-bottom:16px;">
+          <h3 style="margin-bottom:12px; font-size:15px;" data-i18n="createPromo">Create Promo Code</h3>
+          <form id="promoForm" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px; align-items:end;">
+            <div class="field" style="margin:0;"><label data-i18n="promoCodeLabel">Code</label><input type="text" id="pmCode" required placeholder="ANGER10" style="text-transform:uppercase;" /></div>
+            <div class="field" style="margin:0;">
+              <label data-i18n="promoTypeLabel">Type</label>
+              <select id="pmType" class="filter-select" style="width:100%;">
+                <option value="percent">Percent (%)</option>
+                <option value="fixed">Fixed (EGP)</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0;"><label data-i18n="promoValueLabel">Value</label><input type="number" id="pmValue" required min="1" placeholder="10" /></div>
+            <div class="field" style="margin:0;">
+              <label data-i18n="promoScopeLabel">Applies To</label>
+              <select id="pmProduct" class="filter-select" style="width:100%;">
+                <option value="">All Products</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="height:40px;" data-i18n="savePromo">Add Code</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="promoCodeLabel">Code</th>
+                  <th data-i18n="promoDiscountCol">Discount</th>
+                  <th data-i18n="promoScopeLabel">Applies To</th>
+                  <th data-i18n="colStatus">Status</th>
+                  <th data-i18n="colActions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="promosBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="promosEmpty" style="display:none;" data-i18n="noPromos">No promo codes yet.</div>
+        </div>
       </section>
     </main>
   </div>
@@ -701,7 +743,7 @@
         email: 'Email', password: 'Password', signIn: 'Sign In',
         refresh: 'Refresh', logout: 'Logout', lock: 'Lock', changePin: 'PIN',
         backToPin: 'Use PIN', useEmail: 'Use Email & Password',
-        tabOrders: 'Orders & Profit', tabInventory: 'Inventory & Sizes',
+        tabOrders: 'Orders & Profit', tabInventory: 'Inventory & Sizes', tabPromos: 'Promo Codes', createPromo: 'Create Promo Code', promoCodeLabel: 'Code', promoTypeLabel: 'Type', promoValueLabel: 'Value', promoScopeLabel: 'Applies To', promoDiscountCol: 'Discount', savePromo: 'Add Code', noPromos: 'No promo codes yet.',
         kpiOrders: 'Active Orders', kpiSales: 'Total Sales', kpiCost: 'Total Cost', kpiProfit: 'Net Profit',
         searchOrders: 'Search name, phone, item...', allStatuses: 'All Statuses',
         stNew: 'New', stConfirmed: 'Confirmed', stShipped: 'Shipped', stDelivered: 'Delivered', stCancelled: 'Cancelled', stReturned: 'Returned',
@@ -728,7 +770,7 @@
         email: 'البريد الإلكتروني', password: 'كلمة المرور', signIn: 'تسجيل الدخول',
         refresh: 'تحديث', logout: 'خروج', lock: 'قفل', changePin: 'PIN',
         backToPin: 'دخول بالـ PIN', useEmail: 'الدخول بالإيميل والباسورد',
-        tabOrders: 'الطلبات والأرباح', tabInventory: 'المخزون والمقاسات',
+        tabOrders: 'الطلبات والأرباح', tabInventory: 'المخزون والمقاسات', tabPromos: 'أكواد الخصم', createPromo: 'إنشاء كود خصم', promoCodeLabel: 'الكود', promoTypeLabel: 'النوع', promoValueLabel: 'القيمة', promoScopeLabel: 'يطبق على', promoDiscountCol: 'الخصم', savePromo: 'إضافة الكود', noPromos: 'لا توجد أكواد خصم بعد.',
         kpiOrders: 'الطلبات النشطة', kpiSales: 'إجمالي المبيعات', kpiCost: 'إجمالي التكلفة', kpiProfit: 'صافي الربح',
         searchOrders: 'ابحث بالاسم أو الرقم أو القطعة...', allStatuses: 'كل الحالات',
         stNew: 'جديد', stConfirmed: 'تم التأكيد', stShipped: 'تم الشحن', stDelivered: 'تم التسليم', stCancelled: 'ملغي', stReturned: 'مرتجع',
@@ -1017,6 +1059,7 @@
             <td>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button class="btn btn-sm btn-primary" onclick="saveOrderNumbers(${o.id})">${t('save')}</button>
+                <button class="btn btn-sm btn-success" onclick="sendOrderToWA(${o.id})">WA</button>
                 <button class="btn btn-sm btn-danger" onclick="deleteOrder(${o.id})">${t('del')}</button>
               </div>
             </td>
@@ -1038,9 +1081,12 @@
         return `
           <div class="inv-card ${isHidden ? 'is-hidden' : ''}">
             <div class="inv-head">
-              <div>
-                <div class="inv-title">${escapeHtml(item.product_name || item.name || 'Product #' + item.product_id)}</div>
-                <div class="muted">ID: ${item.product_id}</div>
+              <div style="display:flex; align-items:flex-start; gap:8px;">
+                <input type="checkbox" class="inv-select-cb" data-pid="${item.product_id}" style="margin-top:4px; width:16px; height:16px; cursor:pointer;" onchange="updateBulkDeleteBtn()" />
+                <div>
+                  <div class="inv-title">${escapeHtml(item.product_name || item.name || 'Product #' + item.product_id)}</div>
+                  <div class="muted">ID: ${item.product_id}</div>
+                </div>
               </div>
               <div class="inv-badges">
                 <span class="badge ${badgeClass}">${badgeText}</span>
@@ -1190,6 +1236,8 @@
         const tab = btn.dataset.tab;
         document.getElementById('tab-orders').style.display = tab === 'orders' ? 'block' : 'none';
         document.getElementById('tab-inventory').style.display = tab === 'inventory' ? 'block' : 'none';
+        document.getElementById('tab-promos').style.display = tab === 'promos' ? 'block' : 'none';
+        if (tab === 'promos') loadPromos();
       });
     });
     window.addEventListener('online', () => { updateOnlineBadge(); if (document.getElementById('appScreen').style.display === 'block') loadAllData(); });
@@ -1207,7 +1255,6 @@
       const { data } = sb.storage.from('products').getPublicUrl(path);
       return data.publicUrl;
     }
-
     document.getElementById('openAddProdBtn').addEventListener('click', () => {
       document.getElementById('addProdModal').style.display = 'flex';
     });
@@ -1232,13 +1279,10 @@
         const xxl = Math.max(0, Number(document.getElementById('npXXL').value) || 0);
         const fFront = document.getElementById('npImgFront').files[0];
         const fBack = document.getElementById('npImgBack').files[0];
-
         const frontUrl = await uploadProductImage(fFront, 'front');
         const backUrl = fBack ? await uploadProductImage(fBack, 'back') : frontUrl;
-
         const maxId = inventoryData.reduce((mx, i) => Math.max(mx, Number(i.product_id) || 0), 20);
         const newId = maxId + 1;
-
         const { error } = await sb.from('inventory').insert([{
           product_id: newId,
           product_name: name,
@@ -1255,7 +1299,6 @@
           is_custom: true
         }]);
         if (error) throw error;
-
         document.getElementById('addProdForm').reset();
         document.getElementById('addProdModal').style.display = 'none';
         await loadAllData();
@@ -1267,7 +1310,130 @@
         btn.textContent = oldTxt;
       }
     });
-
+    function updateBulkDeleteBtn() {
+      const checked = document.querySelectorAll('.inv-select-cb:checked');
+      const btn = document.getElementById('deleteSelectedBtn');
+      if (!btn) return;
+      if (checked.length > 0) {
+        btn.style.display = 'inline-flex';
+        btn.textContent = (currentLang === 'ar' ? 'حذف المحدد نهائياً' : 'Delete Selected') + ` (${checked.length})`;
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+    document.getElementById('deleteSelectedBtn').addEventListener('click', async () => {
+      if (!navigator.onLine) return showToast(t('offlineErr'));
+      const ids = Array.from(document.querySelectorAll('.inv-select-cb:checked')).map(cb => Number(cb.dataset.pid));
+      if (!ids.length) return;
+      const msg = currentLang === 'ar'
+        ? `هل أنت متأكد من حذف (${ids.length}) منتج نهائياً من السيستم والموقع؟`
+        : `Permanently delete ${ids.length} product(s) from the system and website?`;
+      if (!confirm(msg)) return;
+      const { error } = await sb.from('inventory').delete().in('product_id', ids);
+      if (error) return showToast(error.message);
+      inventoryData = inventoryData.filter(i => !ids.includes(Number(i.product_id)));
+      saveCache();
+      renderInventory();
+      updateBulkDeleteBtn();
+      showToast(currentLang === 'ar' ? 'تم الحذف النهائي بنجاح' : 'Deleted permanently');
+    });
+    // ========== PROMO CODES ==========
+    let promosData = [];
+    function populatePromoProductSelect() {
+      const sel = document.getElementById('pmProduct');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">${currentLang === 'ar' ? 'كل المنتجات' : 'All Products'}</option>` +
+        inventoryData.map(i => `<option value="${i.product_id}">${escapeHtml(i.product_name || 'Product #' + i.product_id)}</option>`).join('');
+      sel.value = cur;
+    }
+    async function loadPromos() {
+      populatePromoProductSelect();
+      if (!navigator.onLine) return;
+      const { data, error } = await sb.from('promo_codes').select('*').order('id', { ascending: false });
+      if (error) { console.error(error); return; }
+      promosData = data || [];
+      renderPromos();
+    }
+    function renderPromos() {
+      const body = document.getElementById('promosBody');
+      const empty = document.getElementById('promosEmpty');
+      if (!promosData.length) { body.innerHTML = ''; empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      body.innerHTML = promosData.map(p => {
+        const disc = p.discount_type === 'percent' ? `${p.discount_value}%` : `${p.discount_value} ${t('currency')}`;
+        const prod = p.product_id ? (inventoryData.find(i => Number(i.product_id) === Number(p.product_id))?.product_name || `ID #${p.product_id}`) : (currentLang === 'ar' ? 'كل المنتجات' : 'All Products');
+        return `
+          <tr>
+            <td><strong style="letter-spacing:1px;">${escapeHtml(p.code)}</strong></td>
+            <td><strong>${disc}</strong></td>
+            <td>${escapeHtml(prod)}</td>
+            <td><span class="badge ${p.is_active ? 'badge-ok' : 'badge-sold'}">${p.is_active ? 'Active' : 'Off'}</span></td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-sm ${p.is_active ? '' : 'btn-success'}" onclick="togglePromo(${p.id}, ${p.is_active ? 'true' : 'false'})">${p.is_active ? 'Disable' : 'Enable'}</button>
+                <button class="btn btn-sm btn-danger" onclick="deletePromo(${p.id})">${t('del')}</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+    async function togglePromo(id, cur) {
+      if (!navigator.onLine) return showToast(t('offlineErr'));
+      const { error } = await sb.from('promo_codes').update({ is_active: !cur }).eq('id', id);
+      if (error) return showToast(error.message);
+      await loadPromos();
+      showToast(t('savedOk'));
+    }
+    async function deletePromo(id) {
+      if (!navigator.onLine) return showToast(t('offlineErr'));
+      if (!confirm(currentLang === 'ar' ? 'حذف كود الخصم؟' : 'Delete this promo code?')) return;
+      const { error } = await sb.from('promo_codes').delete().eq('id', id);
+      if (error) return showToast(error.message);
+      await loadPromos();
+      showToast(t('savedOk'));
+    }
+    document.getElementById('promoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!navigator.onLine) return showToast(t('offlineErr'));
+      const code = document.getElementById('pmCode').value.trim().toUpperCase();
+      const discount_type = document.getElementById('pmType').value;
+      const discount_value = Number(document.getElementById('pmValue').value) || 0;
+      const prodVal = document.getElementById('pmProduct').value;
+      const product_id = prodVal ? Number(prodVal) : null;
+      if (!code || discount_value <= 0) return;
+      const { error } = await sb.from('promo_codes').insert([{ code, discount_type, discount_value, product_id, is_active: true }]);
+      if (error) return showToast(error.message);
+      document.getElementById('promoForm').reset();
+      await loadPromos();
+      showToast(t('savedOk'));
+    });
+    function sendOrderToWA(id) {
+      const o = ordersData.find(x => x.id === id);
+      if (!o) return;
+      const details = String(o.items_details || '');
+      const imgLinks = [];
+      inventoryData.forEach(item => {
+        const name = (item.product_name || '').toLowerCase();
+        if (name && details.toLowerCase().includes(name) && item.image_front) {
+          imgLinks.push(`- ${item.product_name}: ${item.image_front}`);
+        }
+      });
+      const msg = [
+        `🛒 *New Order #${o.id}*`,
+        `👤 Name: ${o.customer_name || '-'}`,
+        `📞 Phone: ${o.phone || '-'}${o.alt_phone ? ' / ' + o.alt_phone : ''}`,
+        `📍 Address: ${o.address || '-'}`,
+        ``,
+        `📦 *Items:*`,
+        details,
+        imgLinks.length ? `\n🖼 *Images:*\n${imgLinks.join('\n')}` : '',
+        ``,
+        `💰 Final Price: ${o.final_price || 0} EGP`,
+        `📊 Status: ${o.status || 'جديد'}`
+      ].filter(Boolean).join('\n');
+      window.open(`https://wa.me/201275859172?text=${encodeURIComponent(msg)}`, '_blank');
+    }
     boot();
   </script>
 </body>
