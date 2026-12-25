@@ -1,329 +1,4 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Λ И G E Я — Admin Panel</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#121216" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root, [data-theme="dark"] {
-      --bg: #09090b;
-      --topbar-bg: rgba(9, 9, 11, 0.85);
-      --surface: #111115;
-      --surface-2: #18181f;
-      --border: #262630;
-      --text: #f4f4f6;
-      --muted: #9898a6;
-      --accent: #ffffff;
-      --accent-ink: #09090b;
-      --items-text: #d4d4dc;
-      --green: #22c55e;
-      --green-bg: rgba(34, 197, 94, 0.14);
-      --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.14);
-      --amber: #f59e0b;
-      --amber-bg: rgba(245, 158, 11, 0.14);
-      --blue: #3b82f6;
-      --blue-bg: rgba(59, 130, 246, 0.14);
-      --radius: 14px;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      --login-bg: radial-gradient(circle at top, #171722 0%, #09090b 60%);
-      --row-hover: rgba(255, 255, 255, 0.02);
-      /* Neumorphic PIN Theme (Dark) */
-      --nm-bg: #17171c;
-      --nm-card: #1d1d24;
-      --nm-text: #f5f5f7;
-      --nm-muted: #9898a8;
-      --nm-shadow-dark: rgba(0, 0, 0, 0.65);
-      --nm-shadow-light: rgba(255, 255, 255, 0.055);
-      --nm-inset-dark: rgba(0, 0, 0, 0.7);
-      --nm-inset-light: rgba(255, 255, 255, 0.045);
-      --nm-ring: #7c6cf8;
-      --nm-ring-glow: rgba(124, 108, 248, 0.45);
-      --nm-err: #ef4444;
-      --nm-err-glow: rgba(239, 68, 68, 0.45);
-    }
-    [data-theme="light"] {
-      --bg: #f4f4f6;
-      --topbar-bg: rgba(255, 255, 255, 0.88);
-      --surface: #ffffff;
-      --surface-2: #ececef;
-      --border: #d8d8df;
-      --text: #141418;
-      --muted: #60606e;
-      --accent: #141418;
-      --accent-ink: #ffffff;
-      --items-text: #2e2e36;
-      --green: #15803d;
-      --green-bg: rgba(22, 163, 74, 0.14);
-      --red: #dc2626;
-      --red-bg: rgba(220, 38, 38, 0.12);
-      --amber: #b45309;
-      --amber-bg: rgba(217, 119, 6, 0.14);
-      --blue: #2563eb;
-      --blue-bg: rgba(37, 99, 235, 0.12);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.10);
-      --login-bg: radial-gradient(circle at top, #ffffff 0%, #e7e5e1 70%);
-      --row-hover: rgba(0, 0, 0, 0.025);
-      /* Neumorphic PIN Theme (Light) */
-      --nm-bg: #e7e5e1;
-      --nm-card: #eceae6;
-      --nm-text: #18181b;
-      --nm-muted: #6c6c75;
-      --nm-shadow-dark: rgba(163, 159, 152, 0.65);
-      --nm-shadow-light: rgba(255, 255, 255, 0.92);
-      --nm-inset-dark: rgba(163, 159, 152, 0.52);
-      --nm-inset-light: rgba(255, 255, 255, 0.85);
-      --nm-ring: #6d5ce7;
-      --nm-ring-glow: rgba(109, 92, 231, 0.35);
-      --nm-err: #dc2626;
-      --nm-err-glow: rgba(220, 38, 38, 0.35);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-      transition: background 0.25s ease, color 0.25s ease;
-    }
-    html[lang="ar"] body { font-family: 'Cairo', 'Inter', system-ui, sans-serif; }
-    button, input, select, textarea { font-family: inherit; }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes nmShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-9px); }
-      40% { transform: translateX(9px); }
-      60% { transform: translateX(-6px); }
-      80% { transform: translateX(6px); }
-    }
-    @keyframes nmPop {
-      0% { transform: scale(0.88); }
-      55% { transform: scale(1.06); }
-      100% { transform: scale(1); }
-    }
-    @keyframes blinkCaret {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-    .fade-up { animation: fadeUp 0.28s ease both; }
-    /* ========== NEUMORPHIC PIN SCREEN ========== */
-    #pinScreen {
-      display: none;
-      min-height: 100vh;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: var(--nm-bg);
-      color: var(--nm-text);
-      transition: background 0.35s ease, color 0.35s ease;
-    }
-    .nm-shell {
-      width: 100%;
-      max-width: 390px;
-      background: var(--nm-card);
-      border-radius: 36px;
-      padding: 26px 22px 24px;
-      box-shadow:
-        18px 18px 36px var(--nm-shadow-dark),
-        -12px -12px 28px var(--nm-shadow-light);
-      transition: background 0.35s ease, box-shadow 0.35s ease;
-      position: relative;
-      animation: fadeUp 0.35s ease;
-    }
-    .nm-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    .nm-mini-btn {
-      border: none;
-      background: var(--nm-card);
-      color: var(--nm-muted);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow:
-        5px 5px 10px var(--nm-shadow-dark),
-        -4px -4px 9px var(--nm-shadow-light);
-      transition: transform 0.12s, box-shadow 0.2s, color 0.2s;
-    }
-    .nm-mini-btn:active {
-      transform: scale(0.96);
-      box-shadow:
-        inset 3px 3px 6px var(--nm-inset-dark),
-        inset -3px -3px 6px var(--nm-inset-light);
-    }
-    .nm-ring-wrap {
-      width: 126px;
-      height: 126px;
-      margin: 4px auto 18px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .nm-ring-svg {
-      position: absolute;
-      inset: 0;
-      width: 126px;
-      height: 126px;
-      transform: rotate(-90deg);
-    }
-    .nm-ring-track { fill: none; stroke: transparent; stroke-width: 4; }
-    .nm-ring-progress {
-      fill: none;
-      stroke: var(--nm-ring);
-      stroke-width: 4.5;
-      stroke-linecap: round;
-      stroke-dasharray: 345.58;
-      stroke-dashoffset: 345.58;
-      filter: drop-shadow(0 0 6px var(--nm-ring-glow));
-      transition: stroke-dashoffset 0.28s cubic-bezier(.22,.8,.28,1), stroke 0.25s ease, filter 0.25s ease;
-    }
-    .nm-shield-disc {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: var(--nm-card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--nm-muted);
-      box-shadow:
-        10px 10px 22px var(--nm-shadow-dark),
-        -8px -8px 18px var(--nm-shadow-light);
-      transition: color 0.25s ease, box-shadow 0.25s ease, background 0.35s ease;
-    }
-    .nm-shield-disc svg { width: 32px; height: 32px; }
-    .nm-ring-wrap.is-error .nm-ring-progress { stroke: var(--nm-err); filter: drop-shadow(0 0 10px var(--nm-err-glow)); }
-    .nm-ring-wrap.is-error .nm-shield-disc {
-      color: var(--nm-err);
-      box-shadow: 0 0 22px var(--nm-err-glow), inset 3px 3px 8px var(--nm-inset-dark);
-    }
-    .nm-ring-wrap.is-success .nm-ring-progress { stroke: var(--nm-ring); filter: drop-shadow(0 0 14px var(--nm-ring-glow)); }
-    .nm-ring-wrap.is-success .nm-shield-disc {
-      color: var(--nm-ring);
-      animation: nmPop 0.38s ease;
-      box-shadow: 0 0 28px var(--nm-ring-glow), 10px 10px 22px var(--nm-shadow-dark), -8px -8px 18px var(--nm-shadow-light);
-    }
-    .nm-title { text-align: center; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 5px; }
-    .nm-sub { text-align: center; font-size: 13px; color: var(--nm-muted); min-height: 18px; margin-bottom: 18px; }
-    .nm-sub.is-error { color: var(--nm-err); font-weight: 600; }
-    .nm-boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; margin-bottom: 14px; direction: ltr; }
-    .nm-boxes.shake { animation: nmShake 0.42s ease; }
-    .nm-box {
-      height: 54px;
-      border-radius: 14px;
-      background: var(--nm-card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--nm-text);
-      box-shadow: inset 4px 4px 9px var(--nm-inset-dark), inset -4px -4px 9px var(--nm-inset-light);
-      border: 1.5px solid transparent;
-      transition: border-color 0.2s, color 0.2s, box-shadow 0.2s, background 0.35s;
-    }
-    .nm-box.active::after { content: ''; width: 2px; height: 22px; border-radius: 2px; background: var(--nm-ring); animation: blinkCaret 1s infinite; }
-    .nm-box.is-error { border-color: rgba(239, 68, 68, 0.55); color: var(--nm-err); }
-    .nm-box.is-success { border-color: var(--nm-ring); color: var(--nm-ring); box-shadow: 0 0 12px var(--nm-ring-glow), inset 3px 3px 7px var(--nm-inset-dark); }
-    .nm-helper { text-align: center; margin-bottom: 18px; }
-    .nm-link { background: none; border: none; color: var(--nm-muted); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-    .nm-link:hover { color: var(--nm-text); }
-    .nm-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; direction: ltr; }
-    .nm-key {
-      height: 58px;
-      border: none;
-      border-radius: 16px;
-      background: var(--nm-card);
-      color: var(--nm-text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      box-shadow: 7px 7px 14px var(--nm-shadow-dark), -5px -5px 12px var(--nm-shadow-light);
-      transition: transform 0.1s ease, box-shadow 0.12s ease, background 0.35s ease;
-    }
-    .nm-key:active { transform: scale(0.95); box-shadow: inset 4px 4px 9px var(--nm-inset-dark), inset -3px -3px 8px var(--nm-inset-light); }
-    .nm-key .num { font-size: 20px; font-weight: 700; line-height: 1.05; }
-    .nm-key .abc { font-size: 8.5px; letter-spacing: 1.2px; color: var(--nm-muted); font-weight: 700; margin-top: 2px; }
-    .nm-key svg { width: 20px; height: 20px; color: var(--nm-muted); }
-    /* ========== EMAIL LOGIN SCREEN ========== */
-    #loginScreen {
-      min-height: 100vh;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: var(--login-bg);
-    }
-    .login-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 32px 26px;
-      box-shadow: var(--shadow);
-      animation: fadeUp 0.35s ease;
-    }
-    .brand-logo { font-size: 26px; font-weight: 800; letter-spacing: 6px; text-align: center; margin-bottom: 6px; }
-    .brand-sub { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 24px; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-    .field input {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.12s, background 0.18s, opacity 0.18s;
-      white-space: nowrap;
-    }
-    .btn:hover { opacity: 0.9; }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .btn-danger { background: var(--red-bg); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
-    .btn-success { background: var(--green-bg); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn-full { width: 100%; padding: 12px; font-size: 14px; }
-    .error-text { color: var(--red); font-size: 12px; margin-top: 10px; text-align: center; min-height: 16px; }
+margin-top: 10px; text-align: center; min-height: 16px; }
     /* ========== APP SHELL ========== */
     #appScreen { display: none; min-height: 100vh; padding-bottom: 40px; }
     .topbar {
@@ -645,8 +320,35 @@
           <div class="size-box"><label>XL</label><input type="number" id="npXL" min="0" value="5" /></div>
           <div class="size-box"><label>XXL</label><input type="number" id="npXXL" min="0" value="5" /></div>
         </div>
-        <div class="field"><label data-i18n="prodFabric">Fabric / Material Info (optional)</label><input type="text" id="npFabric" placeholder="e.g., Heavyweight Cotton Fleece (ميلتون قطن)" /></div>
-        <div class="field"><label data-i18n="prodSizeNote">Size Chart Note (optional)</label><input type="text" id="npSizeNote" placeholder="e.g., M: 55-68kg | L: 68-80kg | XL: 80-92kg" /></div>
+        <div class="field">
+          <label data-i18n="prodFabric">Fabric Type</label>
+          <select id="npFabric" class="filter-select" style="width:100%;">
+            <option value="Heavyweight Cotton Fleece (ميلتون قطن تقيل)">Heavyweight Cotton Fleece (ميلتون قطن تقيل)</option>
+            <option value="Compression Dry-Fit (كومبريشن دراي فيت)">Compression Dry-Fit (كومبريشن دراي فيت)</option>
+            <option value="Cotton Melton / Stretch (ميلتون ستريتش)">Cotton Melton / Stretch (ميلتون ستريتش)</option>
+            <option value="Summer Cotton Single Jersey (قطن صيفي)">Summer Cotton Single Jersey (قطن صيفي)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="prodFit">Fit / Style</label>
+          <select id="npFit" class="filter-select" style="width:100%;">
+            <option value="Boxy Fit (بوكس فيت)">Boxy Fit (بوكس فيت)</option>
+            <option value="Zip-Up Boxy Fit (سوستة بوكس فيت)">Zip-Up Boxy Fit (سوستة بوكس فيت)</option>
+            <option value="Oversized (أوفر سايز)">Oversized (أوفر سايز)</option>
+            <option value="Balloon Fit (بالون فيت)">Balloon Fit (بالون فيت)</option>
+            <option value="Compression / Skin Fit (مجسم رياضي)">Compression / Skin Fit (مجسم رياضي)</option>
+            <option value="Regular Fit (عادي)">Regular Fit (عادي)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="prodSizeNote">Size Chart</label>
+          <select id="npSizeNote" class="filter-select" style="width:100%;">
+            <option value="Boxy/Hoodie — M: 55-68kg | L: 68-80kg | XL: 80-92kg | XXL: 92-110kg">Hoodie / Boxy Fit Chart</option>
+            <option value="Oversized — M: 60-75kg | L: 75-90kg | XL: 90-105kg | XXL: 105+kg">Oversized Chart</option>
+            <option value="Pants/Balloon — M: 30-32 | L: 32-34 | XL: 34-36 | XXL: 36-38">Pants / Balloon Fit Chart</option>
+            <option value="Compression — M: 55-67kg | L: 67-78kg | XL: 78-90kg | XXL: 90-105kg">Compression Shirt Chart</option>
+          </select>
+        </div>
         <div class="field"><label data-i18n="prodFrontImg">Front Image</label><input type="file" id="npImgFront" accept="image/*" required /></div>
         <div class="field"><label data-i18n="prodBackImg">Back Image (optional)</label><input type="file" id="npImgBack" accept="image/*" /></div>
         <button type="submit" class="btn btn-primary btn-full" id="submitAddProdBtn" data-i18n="publishProduct">Publish Product</button>
@@ -680,7 +382,7 @@
         stNew: 'New', stConfirmed: 'Confirmed', stShipped: 'Shipped', stDelivered: 'Delivered', stCancelled: 'Cancelled', stReturned: 'Returned',
         colCustomer: 'Customer', colItems: 'Items', colCost: 'Cost', colPrice: 'Final Price', colProfit: 'Net Profit', colStatus: 'Status', colActions: 'Actions',
         noOrders: 'No orders found.', noInventory: 'No inventory items found.',
-        save: 'Save', del: 'Delete', restockPlan: 'Restocking soon', addProduct: '+ Add Product', addProductTitle: 'Add New Product', prodName: 'Product Name', prodPrice: 'Price (EGP)', prodOldPrice: 'Old Price (EGP)', prodCategory: 'Category', prodFabric: 'Fabric / Material Info (optional)', prodSizeNote: 'Size Chart Note (optional)', prodFrontImg: 'Front Image', prodBackImg: 'Back Image (optional)', publishProduct: 'Publish Product',
+        save: 'Save', del: 'Delete', restockPlan: 'Restocking soon', addProduct: '+ Add Product', addProductTitle: 'Add New Product', prodName: 'Product Name', prodPrice: 'Price (EGP)', prodOldPrice: 'Old Price (EGP)', prodCategory: 'Category', prodFabric: 'Fabric Type', prodFit: 'Fit / Style', prodSizeNote: 'Size Chart Note (optional)', prodFrontImg: 'Front Image', prodBackImg: 'Back Image (optional)', publishProduct: 'Publish Product',
         hideSite: 'Hide', showSite: 'Show', hiddenBadge: 'HIDDEN',
         shownToast: 'Product shown on website', hiddenToast: 'Product hidden from website',
         inStock: 'In Stock', restocking: 'Restocking', soldOut: 'Sold Out',
@@ -707,7 +409,7 @@
         stNew: 'جديد', stConfirmed: 'تم التأكيد', stShipped: 'تم الشحن', stDelivered: 'تم التسليم', stCancelled: 'ملغي', stReturned: 'مرتجع',
         colCustomer: 'العميل', colItems: 'المنتجات', colCost: 'التكلفة', colPrice: 'سعر البيع', colProfit: 'صافي الربح', colStatus: 'الحالة', colActions: 'إجراءات',
         noOrders: 'لا توجد طلبات.', noInventory: 'لا توجد منتجات في المخزون.',
-        save: 'حفظ', del: 'حذف', restockPlan: 'هيتوفر قريباً', addProduct: '+ إضافة منتج', addProductTitle: 'إضافة منتج جديد', prodName: 'اسم المنتج', prodPrice: 'السعر (ج)', prodOldPrice: 'السعر قبل الخصم (ج)', prodCategory: 'القسم', prodFabric: 'نوع الخامة / الوصف (اختياري)', prodSizeNote: 'ملاحظة جدول المقاسات (اختياري)', prodFrontImg: 'صورة أمامية', prodBackImg: 'صورة خلفية (اختياري)', publishProduct: 'نشر المنتج',
+        save: 'حفظ', del: 'حذف', restockPlan: 'هيتوفر قريباً', addProduct: '+ إضافة منتج', addProductTitle: 'إضافة منتج جديد', prodName: 'اسم المنتج', prodPrice: 'السعر (ج)', prodOldPrice: 'السعر قبل الخصم (ج)', prodCategory: 'القسم', prodFabric: 'نوع الخامة', prodFit: 'الموديل / التلبيس', prodSizeNote: 'ملاحظة جدول المقاسات (اختياري)', prodFrontImg: 'صورة أمامية', prodBackImg: 'صورة خلفية (اختياري)', publishProduct: 'نشر المنتج',
         hideSite: 'إخفاء', showSite: 'إظهار', hiddenBadge: 'مخفي',
         shownToast: 'تم إظهار المنتج على الموقع', hiddenToast: 'تم إخفاء المنتج من الموقع',
         inStock: 'متوفر', restocking: 'قريباً', soldOut: 'نفذت الكمية',
@@ -1222,7 +924,7 @@
           image_front: frontUrl,
           image_back: backUrl,
           restock_planned: false,
-          fabric_info: document.getElementById('npFabric').value.trim() || null,
+          fabric_info: `${document.getElementById('npFabric').value} — ${document.getElementById('npFit').value}`,
           size_chart_note: document.getElementById('npSizeNote').value.trim() || null,
           is_visible: true,
           is_custom: true
@@ -1245,4 +947,3 @@
   </script>
 </body>
 </html>
-
