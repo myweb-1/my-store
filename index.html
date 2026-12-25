@@ -1,2548 +1,911 @@
-&lt;!DOCTYPE html&gt;
-
-&lt;html lang=&quot;en&quot; dir=&quot;ltr&quot; data-theme=&quot;dark&quot;&gt;
-
-&lt;head&gt;
-
-  &lt;meta charset=&quot;UTF-8&quot; /&gt;
-
-  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
-
-  &lt;title&gt;Λ И G E Я — Admin Panel&lt;/title&gt;
-
-  &lt;link rel=&quot;manifest&quot; href=&quot;./manifest.json&quot; /&gt;
-
-  &lt;meta name=&quot;theme-color&quot; content=&quot;#121216&quot; /&gt;
-
-  &lt;meta name=&quot;apple-mobile-web-app-capable&quot; content=&quot;yes&quot; /&gt;
-
-  &lt;meta name=&quot;apple-mobile-web-app-status-bar-style&quot; content=&quot;black-translucent&quot; /&gt;
-
-  &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
-
-  &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
-
-  &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
-
-  &lt;script src=&quot;https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2&quot;&gt;&lt;/script&gt;
-
-  &lt;style&gt;
-
-    :root, [data-theme=&quot;dark&quot;] {
-
-      --bg: #09090b;
-
-      --topbar-bg: rgba(9, 9, 11, 0.85);
-
-      --surface: #111115;
-
-      --surface-2: #18181f;
-
-      --border: #262630;
-
-      --text: #f4f4f6;
-
-      --muted: #9898a6;
-
-      --accent: #ffffff;
-
-      --accent-ink: #09090b;
-
-      --items-text: #d4d4dc;
-
-      --green: #22c55e;
-
-      --green-bg: rgba(34, 197, 94, 0.14);
-
-      --red: #ef4444;
-
-      --red-bg: rgba(239, 68, 68, 0.14);
-
-      --amber: #f59e0b;
-
-      --amber-bg: rgba(245, 158, 11, 0.14);
-
-      --blue: #3b82f6;
-
-      --blue-bg: rgba(59, 130, 246, 0.14);
-
-      --radius: 14px;
-
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-
-      --login-bg: radial-gradient(circle at top, #171722 0%, #09090b 60%);
-
-      --row-hover: rgba(255, 255, 255, 0.02);
-
-      /* Neumorphic PIN Theme (Dark) */
-
-      --nm-bg: #17171c;
-
-      --nm-card: #1d1d24;
-
-      --nm-text: #f5f5f7;
-
-      --nm-muted: #9898a8;
-
-      --nm-shadow-dark: rgba(0, 0, 0, 0.65);
-
-      --nm-shadow-light: rgba(255, 255, 255, 0.055);
-
-      --nm-inset-dark: rgba(0, 0, 0, 0.7);
-
-      --nm-inset-light: rgba(255, 255, 255, 0.045);
-
-      --nm-ring: #7c6cf8;
-
-      --nm-ring-glow: rgba(124, 108, 248, 0.45);
-
-      --nm-err: #ef4444;
-
-      --nm-err-glow: rgba(239, 68, 68, 0.45);
-
-    }
-
-    [data-theme=&quot;light&quot;] {
-
-      --bg: #f4f4f6;
-
-      --topbar-bg: rgba(255, 255, 255, 0.88);
-
-      --surface: #ffffff;
-
-      --surface-2: #ececef;
-
-      --border: #d8d8df;
-
-      --text: #141418;
-
-      --muted: #60606e;
-
-      --accent: #141418;
-
-      --accent-ink: #ffffff;
-
-      --items-text: #2e2e36;
-
-      --green: #15803d;
-
-      --green-bg: rgba(22, 163, 74, 0.14);
-
-      --red: #dc2626;
-
-      --red-bg: rgba(220, 38, 38, 0.12);
-
-      --amber: #b45309;
-
-      --amber-bg: rgba(217, 119, 6, 0.14);
-
-      --blue: #2563eb;
-
-      --blue-bg: rgba(37, 99, 235, 0.12);
-
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.10);
-
-      --login-bg: radial-gradient(circle at top, #ffffff 0%, #e7e5e1 70%);
-
-      --row-hover: rgba(0, 0, 0, 0.025);
-
-      /* Neumorphic PIN Theme (Light) */
-
-      --nm-bg: #e7e5e1;
-
-      --nm-card: #eceae6;
-
-      --nm-text: #18181b;
-
-      --nm-muted: #6c6c75;
-
-      --nm-shadow-dark: rgba(163, 159, 152, 0.65);
-
-      --nm-shadow-light: rgba(255, 255, 255, 0.92);
-
-      --nm-inset-dark: rgba(163, 159, 152, 0.52);
-
-      --nm-inset-light: rgba(255, 255, 255, 0.85);
-
-      --nm-ring: #6d5ce7;
-
-      --nm-ring-glow: rgba(109, 92, 231, 0.35);
-
-      --nm-err: #dc2626;
-
-      --nm-err-glow: rgba(220, 38, 38, 0.35);
-
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body {
-
-      background: var(--bg);
-
-      color: var(--text);
-
-      font-family: &#39;Inter&#39;, &#39;Cairo&#39;, system-ui, -apple-system, sans-serif;
-
-      min-height: 100vh;
-
-      -webkit-font-smoothing: antialiased;
-
-      transition: background 0.25s ease, color 0.25s ease;
-
-    }
-
-    html[lang=&quot;ar&quot;] body { font-family: &#39;Cairo&#39;, &#39;Inter&#39;, system-ui, sans-serif; }
-
-    button, input, select, textarea { font-family: inherit; }
-
-    @keyframes fadeUp {
-
-      from { opacity: 0; transform: translateY(10px); }
-
-      to { opacity: 1; transform: translateY(0); }
-
-    }
-
-    @keyframes nmShake {
-
-      0%, 100% { transform: translateX(0); }
-
-      20% { transform: translateX(-9px); }
-
-      40% { transform: translateX(9px); }
-
-      60% { transform: translateX(-6px); }
-
-      80% { transform: translateX(6px); }
-
-    }
-
-    @keyframes nmPop {
-
-      0% { transform: scale(0.88); }
-
-      55% { transform: scale(1.06); }
-
-      100% { transform: scale(1); }
-
-    }
-
-    @keyframes blinkCaret {
-
-      0%, 49% { opacity: 1; }
-
-      50%, 100% { opacity: 0; }
-
-    }
-
-    .fade-up { animation: fadeUp 0.28s ease both; }
-
-    /* ========== NEUMORPHIC PIN SCREEN ========== */
-
-    #pinScreen {
-
-      display: none;
-
-      min-height: 100vh;
-
-      align-items: center;
-
-      justify-content: center;
-
-      padding: 20px;
-
-      background: var(--nm-bg);
-
-      color: var(--nm-text);
-
-      transition: background 0.35s ease, color 0.35s ease;
-
-    }
-
-    .nm-shell {
-
-      width: 100%;
-
-      max-width: 390px;
-
-      background: var(--nm-card);
-
-      border-radius: 36px;
-
-      padding: 26px 22px 24px;
-
-      box-shadow:
-
-        18px 18px 36px var(--nm-shadow-dark),
-
-        -12px -12px 28px var(--nm-shadow-light);
-
-      transition: background 0.35s ease, box-shadow 0.35s ease;
-
-      position: relative;
-
-      animation: fadeUp 0.35s ease;
-
-    }
-
-    .nm-top {
-
-      display: flex;
-
-      justify-content: space-between;
-
-      align-items: center;
-
-      margin-bottom: 14px;
-
-    }
-
-    .nm-mini-btn {
-
-      border: none;
-
-      background: var(--nm-card);
-
-      color: var(--nm-muted);
-
-      font-size: 12px;
-
-      font-weight: 700;
-
-      padding: 7px 12px;
-
-      border-radius: 999px;
-
-      cursor: pointer;
-
-      box-shadow:
-
-        5px 5px 10px var(--nm-shadow-dark),
-
-        -4px -4px 9px var(--nm-shadow-light);
-
-      transition: transform 0.12s, box-shadow 0.2s, color 0.2s;
-
-    }
-
-    .nm-mini-btn:active {
-
-      transform: scale(0.96);
-
-      box-shadow:
-
-        inset 3px 3px 6px var(--nm-inset-dark),
-
-        inset -3px -3px 6px var(--nm-inset-light);
-
-    }
-
-    .nm-ring-wrap {
-
-      width: 126px;
-
-      height: 126px;
-
-      margin: 4px auto 18px;
-
-      position: relative;
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-    }
-
-    .nm-ring-svg {
-
-      position: absolute;
-
-      inset: 0;
-
-      width: 126px;
-
-      height: 126px;
-
-      transform: rotate(-90deg);
-
-    }
-
-    .nm-ring-track { fill: none; stroke: transparent; stroke-width: 4; }
-
-    .nm-ring-progress {
-
-      fill: none;
-
-      stroke: var(--nm-ring);
-
-      stroke-width: 4.5;
-
-      stroke-linecap: round;
-
-      stroke-dasharray: 345.58;
-
-      stroke-dashoffset: 345.58;
-
-      filter: drop-shadow(0 0 6px var(--nm-ring-glow));
-
-      transition: stroke-dashoffset 0.28s cubic-bezier(.22,.8,.28,1), stroke 0.25s ease, filter 0.25s ease;
-
-    }
-
-    .nm-shield-disc {
-
-      width: 96px;
-
-      height: 96px;
-
-      border-radius: 50%;
-
-      background: var(--nm-card);
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      color: var(--nm-muted);
-
-      box-shadow:
-
-        10px 10px 22px var(--nm-shadow-dark),
-
-        -8px -8px 18px var(--nm-shadow-light);
-
-      transition: color 0.25s ease, box-shadow 0.25s ease, background 0.35s ease;
-
-    }
-
-    .nm-shield-disc svg { width: 32px; height: 32px; }
-
-    .nm-ring-wrap.is-error .nm-ring-progress { stroke: var(--nm-err); filter: drop-shadow(0 0 10px var(--nm-err-glow)); }
-
-    .nm-ring-wrap.is-error .nm-shield-disc {
-
-      color: var(--nm-err);
-
-      box-shadow: 0 0 22px var(--nm-err-glow), inset 3px 3px 8px var(--nm-inset-dark);
-
-    }
-
-    .nm-ring-wrap.is-success .nm-ring-progress { stroke: var(--nm-ring); filter: drop-shadow(0 0 14px var(--nm-ring-glow)); }
-
-    .nm-ring-wrap.is-success .nm-shield-disc {
-
-      color: var(--nm-ring);
-
-      animation: nmPop 0.38s ease;
-
-      box-shadow: 0 0 28px var(--nm-ring-glow), 10px 10px 22px var(--nm-shadow-dark), -8px -8px 18px var(--nm-shadow-light);
-
-    }
-
-    .nm-title { text-align: center; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 5px; }
-
-    .nm-sub { text-align: center; font-size: 13px; color: var(--nm-muted); min-height: 18px; margin-bottom: 18px; }
-
-    .nm-sub.is-error { color: var(--nm-err); font-weight: 600; }
-
-    .nm-boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; margin-bottom: 14px; direction: ltr; }
-
-    .nm-boxes.shake { animation: nmShake 0.42s ease; }
-
-    .nm-box {
-
-      height: 54px;
-
-      border-radius: 14px;
-
-      background: var(--nm-card);
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      font-size: 22px;
-
-      font-weight: 700;
-
-      color: var(--nm-text);
-
-      box-shadow: inset 4px 4px 9px var(--nm-inset-dark), inset -4px -4px 9px var(--nm-inset-light);
-
-      border: 1.5px solid transparent;
-
-      transition: border-color 0.2s, color 0.2s, box-shadow 0.2s, background 0.35s;
-
-    }
-
-    .nm-box.active::after { content: &#39;&#39;; width: 2px; height: 22px; border-radius: 2px; background: var(--nm-ring); animation: blinkCaret 1s infinite; }
-
-    .nm-box.is-error { border-color: rgba(239, 68, 68, 0.55); color: var(--nm-err); }
-
-    .nm-box.is-success { border-color: var(--nm-ring); color: var(--nm-ring); box-shadow: 0 0 12px var(--nm-ring-glow), inset 3px 3px 7px var(--nm-inset-dark); }
-
-    .nm-helper { text-align: center; margin-bottom: 18px; }
-
-    .nm-link { background: none; border: none; color: var(--nm-muted); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-
-    .nm-link:hover { color: var(--nm-text); }
-
-    .nm-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; direction: ltr; }
-
-    .nm-key {
-
-      height: 58px;
-
-      border: none;
-
-      border-radius: 16px;
-
-      background: var(--nm-card);
-
-      color: var(--nm-text);
-
-      display: flex;
-
-      flex-direction: column;
-
-      align-items: center;
-
-      justify-content: center;
-
-      cursor: pointer;
-
-      user-select: none;
-
-      -webkit-tap-highlight-color: transparent;
-
-      box-shadow: 7px 7px 14px var(--nm-shadow-dark), -5px -5px 12px var(--nm-shadow-light);
-
-      transition: transform 0.1s ease, box-shadow 0.12s ease, background 0.35s ease;
-
-    }
-
-    .nm-key:active { transform: scale(0.95); box-shadow: inset 4px 4px 9px var(--nm-inset-dark), inset -3px -3px 8px var(--nm-inset-light); }
-
-    .nm-key .num { font-size: 20px; font-weight: 700; line-height: 1.05; }
-
-    .nm-key .abc { font-size: 8.5px; letter-spacing: 1.2px; color: var(--nm-muted); font-weight: 700; margin-top: 2px; }
-
-    .nm-key svg { width: 20px; height: 20px; color: var(--nm-muted); }
-
-    /* ========== EMAIL LOGIN SCREEN ========== */
-
-    #loginScreen {
-
-      min-height: 100vh;
-
-      display: none;
-
-      align-items: center;
-
-      justify-content: center;
-
-      padding: 20px;
-
-      background: var(--login-bg);
-
-    }
-
-    .login-card {
-
-      width: 100%;
-
-      max-width: 400px;
-
-      background: var(--surface);
-
-      border: 1px solid var(--border);
-
-      border-radius: 18px;
-
-      padding: 32px 26px;
-
-      box-shadow: var(--shadow);
-
-      animation: fadeUp 0.35s ease;
-
-    }
-
-    .brand-logo { font-size: 26px; font-weight: 800; letter-spacing: 6px; text-align: center; margin-bottom: 6px; }
-
-    .brand-sub { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 24px; }
-
-    .field { margin-bottom: 14px; }
-
-    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-
-    .field input {
-
-      width: 100%;
-
-      background: var(--surface-2);
-
-      border: 1px solid var(--border);
-
-      color: var(--text);
-
-      padding: 12px 14px;
-
-      border-radius: 10px;
-
-      font-size: 14px;
-
-      outline: none;
-
-    }
-
-    .btn {
-
-      display: inline-flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      gap: 6px;
-
-      border: 1px solid var(--border);
-
-      background: var(--surface-2);
-
-      color: var(--text);
-
-      padding: 9px 14px;
-
-      border-radius: 10px;
-
-      font-size: 13px;
-
-      font-weight: 600;
-
-      cursor: pointer;
-
-      transition: transform 0.12s, background 0.18s, opacity 0.18s;
-
-      white-space: nowrap;
-
-    }
-
-    .btn:hover { opacity: 0.9; }
-
-    .btn:active { transform: scale(0.97); }
-
-    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-
-    .btn-danger { background: var(--red-bg); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
-
-    .btn-success { background: var(--green-bg); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
-
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-
-    .btn-full { width: 100%; padding: 12px; font-size: 14px; }
-
-    .error-text { color: var(--red); font-size: 12px; margin-top: 10px; text-align: center; min-height: 16px; }
-
-    /* ========== APP SHELL ========== */
-
-    #appScreen { display: none; min-height: 100vh; padding-bottom: 40px; }
-
-    .topbar {
-
-      position: sticky;
-
-      top: 0;
-
-      z-index: 30;
-
-      background: var(--topbar-bg);
-
-      backdrop-filter: blur(12px);
-
-      border-bottom: 1px solid var(--border);
-
-    }
-
-    .topbar-inner {
-
-      max-width: 1280px;
-
-      margin: 0 auto;
-
-      padding: 12px 16px;
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: space-between;
-
-      gap: 10px;
-
-      flex-wrap: wrap;
-
-    }
-
-    .topbar-brand { display: flex; align-items: center; gap: 10px; }
-
-    .topbar-brand strong { font-size: 17px; letter-spacing: 4px; font-weight: 800; }
-
-    .net-badge {
-
-      display: inline-flex;
-
-      align-items: center;
-
-      gap: 5px;
-
-      font-size: 11px;
-
-      font-weight: 700;
-
-      padding: 3px 9px;
-
-      border-radius: 999px;
-
-      background: var(--green-bg);
-
-      color: var(--green);
-
-    }
-
-    .net-badge.offline { background: var(--amber-bg); color: var(--amber); }
-
-    .net-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .container { max-width: 1280px; margin: 0 auto; padding: 18px 16px; }
-
-    .tabs {
-
-      display: inline-flex;
-
-      background: var(--surface);
-
-      border: 1px solid var(--border);
-
-      padding: 4px;
-
-      border-radius: 12px;
-
-      gap: 4px;
-
-      margin-bottom: 18px;
-
-    }
-
-    .tab-btn {
-
-      border: none;
-
-      background: transparent;
-
-      color: var(--muted);
-
-      padding: 8px 16px;
-
-      border-radius: 9px;
-
-      font-size: 13px;
-
-      font-weight: 700;
-
-      cursor: pointer;
-
-    }
-
-    .tab-btn.active { background: var(--surface-2); color: var(--text); }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-
-    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
-
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
-
-    .kpi-value { font-size: 22px; font-weight: 800; }
-
-    .kpi-value.green { color: var(--green); }
-
-    .kpi-value.blue { color: var(--blue); }
-
-    .kpi-value.amber { color: var(--amber); }
-
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; justify-content: space-between; }
-
-    .search-box {
-
-      flex: 1; min-width: 220px; max-width: 380px;
-
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-
-      padding: 10px 14px; border-radius: 10px; font-size: 13px; outline: none;
-
-    }
-
-    .filter-select {
-
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-
-      padding: 10px 12px; border-radius: 10px; font-size: 13px; outline: none; cursor: pointer;
-
-    }
-
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-
-    .table-wrap { overflow-x: auto; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-
-    th, td { padding: 12px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
-
-    th { background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
-
-    tr:last-child td { border-bottom: none; }
-
-    tbody tr:hover { background: var(--row-hover); }
-
-    .items-text { white-space: pre-line; font-size: 12px; line-height: 1.5; color: var(--items-text); max-width: 240px; }
-
-    .muted { color: var(--muted); font-size: 12px; }
-
-    .num-input {
-
-      width: 86px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-
-      padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; outline: none;
-
-    }
-
-    .status-select {
-
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-
-      padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; outline: none; cursor: pointer;
-
-    }
-
-    .status-select.st-active { border-color: rgba(59,130,246,0.45); color: var(--blue); }
-
-    .status-select.st-done { border-color: rgba(34,197,94,0.45); color: var(--green); }
-
-    .status-select.st-cancel { border-color: rgba(239,68,68,0.45); color: var(--red); }
-
-    .profit-pos { color: var(--green); font-weight: 800; }
-
-    .profit-neg { color: var(--red); font-weight: 800; }
-
-    .profit-zero { color: var(--muted); font-weight: 700; }
-
-    .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-
-    .inv-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; transition: opacity 0.2s; }
-
-    .inv-card.is-hidden { opacity: 0.65; border-style: dashed; }
-
-    .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-
-    .inv-title { font-weight: 700; font-size: 14px; line-height: 1.35; }
-
-    .inv-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-
-    .badge { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
-
-    .badge-ok { background: var(--green-bg); color: var(--green); }
-
-    .badge-restock { background: var(--amber-bg); color: var(--amber); }
-
-    .badge-sold { background: var(--red-bg); color: var(--red); }
-
-    .badge-hidden { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
-
-    .sizes-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-
-    .size-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; }
-
-    .size-box label { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
-
-    .size-box input { width: 100%; background: transparent; border: none; color: var(--text); text-align: center; font-size: 15px; font-weight: 800; outline: none; }
-
-    .inv-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
-
-    .toggle-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
-
-    .empty-state { padding: 42px 20px; text-align: center; color: var(--muted); font-size: 14px; }
-
-    #toast {
-
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
-
-      background: #1c1c26; color: #fff; border: 1px solid #333344; padding: 10px 18px;
-
-      border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow);
-
-      opacity: 0; pointer-events: none; transition: transform 0.25s ease, opacity 0.25s ease; z-index: 999; white-space: nowrap;
-
-    }
-
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-    @media (max-width: 520px) {
-
-      .kpi-value { font-size: 18px; }
-
-      .topbar-brand strong { font-size: 14px; letter-spacing: 3px; }
-
-      .tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
-
-      .tab-btn { text-align: center; }
-
-    }
-
-  &lt;/style&gt;
-
-&lt;/head&gt;
-
-&lt;body&gt;
-
-  &lt;!-- NEUMORPHIC 6-DIGIT PIN SCREEN --&gt;
-
-  &lt;div id=&quot;pinScreen&quot;&gt;
-
-    &lt;div class=&quot;nm-shell&quot;&gt;
-
-      &lt;div class=&quot;nm-top&quot;&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-mini-btn&quot; id=&quot;pinLangBtn&quot;&gt;عربي&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-mini-btn&quot; id=&quot;pinThemeBtn&quot; title=&quot;Theme&quot;&gt;☀ / ☾&lt;/button&gt;
-
-      &lt;/div&gt;
-
-      &lt;div class=&quot;nm-ring-wrap&quot; id=&quot;nmRingWrap&quot;&gt;
-
-        &lt;svg class=&quot;nm-ring-svg&quot; viewBox=&quot;0 0 126 126&quot;&gt;
-
-          &lt;circle class=&quot;nm-ring-track&quot; cx=&quot;63&quot; cy=&quot;63&quot; r=&quot;55&quot;&gt;&lt;/circle&gt;
-
-          &lt;circle class=&quot;nm-ring-progress&quot; id=&quot;nmRingProgress&quot; cx=&quot;63&quot; cy=&quot;63&quot; r=&quot;55&quot;&gt;&lt;/circle&gt;
-
-        &lt;/svg&gt;
-
-        &lt;div class=&quot;nm-shield-disc&quot; id=&quot;nmShieldDisc&quot;&gt;
-
-          &lt;svg id=&quot;nmIconShield&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;
-
-            &lt;path d=&quot;M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z&quot;/&gt;
-
-          &lt;/svg&gt;
-
-          &lt;svg id=&quot;nmIconCheck&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; style=&quot;display:none;&quot;&gt;
-
-            &lt;path d=&quot;M20 6L9 17l-5-5&quot;/&gt;
-
-          &lt;/svg&gt;
-
-        &lt;/div&gt;
-
-      &lt;/div&gt;
-
-      &lt;div class=&quot;nm-title&quot; id=&quot;nmTitle&quot;&gt;Enter the code&lt;/div&gt;
-
-      &lt;div class=&quot;nm-sub&quot; id=&quot;nmSub&quot;&gt;Λ И G E Я Admin Access&lt;/div&gt;
-
-      &lt;div class=&quot;nm-boxes&quot; id=&quot;nmBoxes&quot;&gt;
-
-        &lt;div class=&quot;nm-box active&quot;&gt;&lt;/div&gt;&lt;div class=&quot;nm-box&quot;&gt;&lt;/div&gt;&lt;div class=&quot;nm-box&quot;&gt;&lt;/div&gt;
-
-        &lt;div class=&quot;nm-box&quot;&gt;&lt;/div&gt;&lt;div class=&quot;nm-box&quot;&gt;&lt;/div&gt;&lt;div class=&quot;nm-box&quot;&gt;&lt;/div&gt;
-
-      &lt;/div&gt;
-
-      &lt;div class=&quot;nm-helper&quot;&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-link&quot; id=&quot;useEmailLoginBtn&quot; data-i18n=&quot;useEmail&quot;&gt;Use Email &amp;amp; Password&lt;/button&gt;
-
-      &lt;/div&gt;
-
-      &lt;div class=&quot;nm-keypad&quot; id=&quot;nmKeypad&quot;&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; data-digit=&quot;1&quot;&gt;&lt;span class=&quot;num&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;abc&quot;&gt;&amp;nbsp;&lt;/span&gt;&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; data-digit=&quot;2&quot;&gt;&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;&lt;span class=&quot;abc&quot;&gt;ABC&lt;/span&gt;&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; data-digit=&quot;3&quot;&gt;&lt;span class=&quot;num&quot;&gt;3&lt;/span&gt;&lt;span class=&quot;abc&quot;&gt;DEF&lt;/span&gt;&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; data-digit=&quot;4&quot;&gt;&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;&lt;span class=&quot;abc&quot;&gt;GHI&lt;/span&gt;&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; data-digit=&quot;5&quot;&gt;&lt;span class=&quot;num&quot;&gt;5&lt;/span&gt;&lt;span class=&quot;abc&quot;&gt;JKL&lt;/span&gt;&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; data-digit=&quot;6&quot;&gt;&lt;span class=&quot;num&quot;&gt;6&lt;/span&gt;&lt;span class=&quot;abc&quot;&gt;MNO&lt;/span&gt;&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; data-digit=&quot;7&quot;&gt;&lt;span class=&quot;num&quot;&gt;7&lt;/span&gt;&lt;span class=&quot;abc&quot;&gt;PQRS&lt;/span&gt;&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; data-digit=&quot;8&quot;&gt;&lt;span class=&quot;num&quot;&gt;8&lt;/span&gt;&lt;span class=&quot;abc&quot;&gt;TUV&lt;/span&gt;&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; data-digit=&quot;9&quot;&gt;&lt;span class=&quot;num&quot;&gt;9&lt;/span&gt;&lt;span class=&quot;abc&quot;&gt;WXYZ&lt;/span&gt;&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; id=&quot;nmClearBtn&quot; aria-label=&quot;Clear&quot;&gt;
-
-          &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M18 6L6 18M6 6l12 12&quot;/&gt;&lt;/svg&gt;
-
-        &lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; data-digit=&quot;0&quot;&gt;&lt;span class=&quot;num&quot;&gt;0&lt;/span&gt;&lt;span class=&quot;abc&quot;&gt;+&lt;/span&gt;&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;nm-key&quot; id=&quot;nmBackBtn&quot; aria-label=&quot;Backspace&quot;&gt;
-
-          &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;
-
-            &lt;path d=&quot;M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z&quot;/&gt;
-
-            &lt;line x1=&quot;18&quot; y1=&quot;9&quot; x2=&quot;12&quot; y2=&quot;15&quot;/&gt;
-
-            &lt;line x1=&quot;12&quot; y1=&quot;9&quot; x2=&quot;18&quot; y2=&quot;15&quot;/&gt;
-
-          &lt;/svg&gt;
-
-        &lt;/button&gt;
-
-      &lt;/div&gt;
-
-    &lt;/div&gt;
-
-  &lt;/div&gt;
-
-  &lt;!-- EMAIL LOGIN SCREEN --&gt;
-
-  &lt;div id=&quot;loginScreen&quot;&gt;
-
-    &lt;div class=&quot;login-card&quot;&gt;
-
-      &lt;div class=&quot;brand-logo&quot;&gt;Λ И G E Я&lt;/div&gt;
-
-      &lt;div class=&quot;brand-sub&quot; data-i18n=&quot;loginSub&quot;&gt;Admin Orders &amp;amp; Inventory Panel&lt;/div&gt;
-
-      &lt;form id=&quot;loginForm&quot;&gt;
-
-        &lt;div class=&quot;field&quot;&gt;
-
-          &lt;label data-i18n=&quot;email&quot;&gt;Email&lt;/label&gt;
-
-          &lt;input type=&quot;email&quot; id=&quot;loginEmail&quot; required autocomplete=&quot;email&quot; placeholder=&quot;admin@anger-wear.online&quot; /&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;field&quot;&gt;
-
-          &lt;label data-i18n=&quot;password&quot;&gt;Password&lt;/label&gt;
-
-          &lt;input type=&quot;password&quot; id=&quot;loginPassword&quot; required autocomplete=&quot;current-password&quot; placeholder=&quot;••••••••&quot; /&gt;
-
-        &lt;/div&gt;
-
-        &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary btn-full&quot; id=&quot;loginBtn&quot; data-i18n=&quot;signIn&quot;&gt;Sign In&lt;/button&gt;
-
-        &lt;div class=&quot;error-text&quot; id=&quot;loginError&quot;&gt;&lt;/div&gt;
-
-      &lt;/form&gt;
-
-      &lt;div style=&quot;display:flex; justify-content:center; gap:8px; margin-top:14px; flex-wrap:wrap;&quot;&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;btn btn-sm&quot; id=&quot;loginLangBtn&quot;&gt;عربي&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;btn btn-sm&quot; id=&quot;loginThemeBtn&quot;&gt;☀ / ☾&lt;/button&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;btn btn-sm&quot; id=&quot;backToPinBtn&quot; style=&quot;display:none;&quot; data-i18n=&quot;backToPin&quot;&gt;Use PIN&lt;/button&gt;
-
-      &lt;/div&gt;
-
-    &lt;/div&gt;
-
-  &lt;/div&gt;
-
-  &lt;!-- APP SCREEN --&gt;
-
-  &lt;div id=&quot;appScreen&quot;&gt;
-
-    &lt;header class=&quot;topbar&quot;&gt;
-
-      &lt;div class=&quot;topbar-inner&quot;&gt;
-
-        &lt;div class=&quot;topbar-brand&quot;&gt;
-
-          &lt;strong&gt;Λ И G E Я&lt;/strong&gt;
-
-          &lt;span class=&quot;net-badge&quot; id=&quot;netBadge&quot;&gt;&lt;span class=&quot;net-dot&quot;&gt;&lt;/span&gt;&lt;span id=&quot;netText&quot;&gt;Online&lt;/span&gt;&lt;/span&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;topbar-actions&quot;&gt;
-
-          &lt;button class=&quot;btn btn-sm&quot; id=&quot;refreshBtn&quot; data-i18n=&quot;refresh&quot;&gt;Refresh&lt;/button&gt;
-
-          &lt;button class=&quot;btn btn-sm&quot; id=&quot;changePinBtn&quot; data-i18n=&quot;changePin&quot;&gt;PIN&lt;/button&gt;
-
-          &lt;button class=&quot;btn btn-sm&quot; id=&quot;lockBtn&quot; data-i18n=&quot;lock&quot;&gt;Lock&lt;/button&gt;
-
-          &lt;button class=&quot;btn btn-sm&quot; id=&quot;appThemeBtn&quot; title=&quot;Theme&quot;&gt;☀ / ☾&lt;/button&gt;
-
-          &lt;button class=&quot;btn btn-sm&quot; id=&quot;langBtn&quot;&gt;عربي&lt;/button&gt;
-
-          &lt;button class=&quot;btn btn-sm btn-danger&quot; id=&quot;logoutBtn&quot; data-i18n=&quot;logout&quot;&gt;Logout&lt;/button&gt;
-
-        &lt;/div&gt;
-
-      &lt;/div&gt;
-
-    &lt;/header&gt;
-
-    &lt;main class=&quot;container&quot;&gt;
-
-      &lt;div class=&quot;tabs&quot;&gt;
-
-        &lt;button class=&quot;tab-btn active&quot; data-tab=&quot;orders&quot; data-i18n=&quot;tabOrders&quot;&gt;Orders &amp;amp; Profit&lt;/button&gt;
-
-        &lt;button class=&quot;tab-btn&quot; data-tab=&quot;inventory&quot; data-i18n=&quot;tabInventory&quot;&gt;Inventory &amp;amp; Sizes&lt;/button&gt;
-
-      &lt;/div&gt;
-
-      &lt;section id=&quot;tab-orders&quot; class=&quot;fade-up&quot;&gt;
-
-        &lt;div class=&quot;kpi-grid&quot;&gt;
-
-          &lt;div class=&quot;kpi-card&quot;&gt;
-
-            &lt;div class=&quot;kpi-label&quot; data-i18n=&quot;kpiOrders&quot;&gt;Active Orders&lt;/div&gt;
-
-            &lt;div class=&quot;kpi-value&quot; id=&quot;kpiOrders&quot;&gt;0&lt;/div&gt;
-
-          &lt;/div&gt;
-
-          &lt;div class=&quot;kpi-card&quot;&gt;
-
-            &lt;div class=&quot;kpi-label&quot; data-i18n=&quot;kpiSales&quot;&gt;Total Sales&lt;/div&gt;
-
-            &lt;div class=&quot;kpi-value blue&quot; id=&quot;kpiSales&quot;&gt;0 EGP&lt;/div&gt;
-
-          &lt;/div&gt;
-
-          &lt;div class=&quot;kpi-card&quot;&gt;
-
-            &lt;div class=&quot;kpi-label&quot; data-i18n=&quot;kpiCost&quot;&gt;Total Cost&lt;/div&gt;
-
-            &lt;div class=&quot;kpi-value amber&quot; id=&quot;kpiCost&quot;&gt;0 EGP&lt;/div&gt;
-
-          &lt;/div&gt;
-
-          &lt;div class=&quot;kpi-card&quot;&gt;
-
-            &lt;div class=&quot;kpi-label&quot; data-i18n=&quot;kpiProfit&quot;&gt;Net Profit&lt;/div&gt;
-
-            &lt;div class=&quot;kpi-value green&quot; id=&quot;kpiProfit&quot;&gt;0 EGP&lt;/div&gt;
-
-          &lt;/div&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;toolbar&quot;&gt;
-
-          &lt;input type=&quot;text&quot; id=&quot;orderSearch&quot; class=&quot;search-box&quot; data-i18n-placeholder=&quot;searchOrders&quot; placeholder=&quot;Search name, phone, item...&quot; /&gt;
-
-          &lt;select id=&quot;statusFilter&quot; class=&quot;filter-select&quot;&gt;
-
-            &lt;option value=&quot;ALL&quot; data-i18n=&quot;allStatuses&quot;&gt;All Statuses&lt;/option&gt;
-
-            &lt;option value=&quot;جديد&quot; data-i18n=&quot;stNew&quot;&gt;New&lt;/option&gt;
-
-            &lt;option value=&quot;تم التأكيد&quot; data-i18n=&quot;stConfirmed&quot;&gt;Confirmed&lt;/option&gt;
-
-            &lt;option value=&quot;تم الشحن&quot; data-i18n=&quot;stShipped&quot;&gt;Shipped&lt;/option&gt;
-
-            &lt;option value=&quot;تم التسليم&quot; data-i18n=&quot;stDelivered&quot;&gt;Delivered&lt;/option&gt;
-
-            &lt;option value=&quot;ملغي&quot; data-i18n=&quot;stCancelled&quot;&gt;Cancelled&lt;/option&gt;
-
-            &lt;option value=&quot;مرتجع&quot; data-i18n=&quot;stReturned&quot;&gt;Returned&lt;/option&gt;
-
-          &lt;/select&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;panel&quot;&gt;
-
-          &lt;div class=&quot;table-wrap&quot;&gt;
-
-            &lt;table&gt;
-
-              &lt;thead&gt;
-
-                &lt;tr&gt;
-
-                  &lt;th&gt;#&lt;/th&gt;
-
-                  &lt;th data-i18n=&quot;colCustomer&quot;&gt;Customer&lt;/th&gt;
-
-                  &lt;th data-i18n=&quot;colItems&quot;&gt;Items&lt;/th&gt;
-
-                  &lt;th data-i18n=&quot;colCost&quot;&gt;Cost&lt;/th&gt;
-
-                  &lt;th data-i18n=&quot;colPrice&quot;&gt;Final Price&lt;/th&gt;
-
-                  &lt;th data-i18n=&quot;colProfit&quot;&gt;Net Profit&lt;/th&gt;
-
-                  &lt;th data-i18n=&quot;colStatus&quot;&gt;Status&lt;/th&gt;
-
-                  &lt;th data-i18n=&quot;colActions&quot;&gt;Actions&lt;/th&gt;
-
-                &lt;/tr&gt;
-
-              &lt;/thead&gt;
-
-              &lt;tbody id=&quot;ordersBody&quot;&gt;&lt;/tbody&gt;
-
-            &lt;/table&gt;
-
-          &lt;/div&gt;
-
-          &lt;div class=&quot;empty-state&quot; id=&quot;ordersEmpty&quot; style=&quot;display:none;&quot; data-i18n=&quot;noOrders&quot;&gt;No orders found.&lt;/div&gt;
-
-        &lt;/div&gt;
-
-      &lt;/section&gt;
-
-      &lt;section id=&quot;tab-inventory&quot; class=&quot;fade-up&quot; style=&quot;display:none;&quot;&gt;
-
-        &lt;div class=&quot;toolbar&quot; style=&quot;justify-content:flex-end;&quot;&gt;
-
-          &lt;button class=&quot;btn btn-primary&quot; id=&quot;openAddProdBtn&quot; data-i18n=&quot;addProduct&quot;&gt;+ Add Product&lt;/button&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;inv-grid&quot; id=&quot;inventoryGrid&quot;&gt;&lt;/div&gt;
-
-        &lt;div class=&quot;empty-state&quot; id=&quot;inventoryEmpty&quot; style=&quot;display:none;&quot; data-i18n=&quot;noInventory&quot;&gt;No inventory items found.&lt;/div&gt;
-
-      &lt;/section&gt;
-
-    &lt;/main&gt;
-
-  &lt;/div&gt;
-
-    &lt;!-- ADD PRODUCT MODAL --&gt;
-
-  &lt;div id=&quot;addProdModal&quot; style=&quot;display:none; position:fixed; inset:0; z-index:900; background:rgba(0,0,0,0.72); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;&quot;&gt;
-
-    &lt;div style=&quot;width:100%; max-width:440px; max-height:90vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:var(--shadow);&quot;&gt;
-
-      &lt;div style=&quot;display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;&quot;&gt;
-
-        &lt;h3 style=&quot;font-size:17px; font-weight:800;&quot; data-i18n=&quot;addProductTitle&quot;&gt;Add New Product&lt;/h3&gt;
-
-        &lt;button type=&quot;button&quot; class=&quot;btn btn-sm&quot; id=&quot;closeAddProdBtn&quot;&gt;✕&lt;/button&gt;
-
-      &lt;/div&gt;
-
-      &lt;form id=&quot;addProdForm&quot;&gt;
-
-        &lt;div class=&quot;field&quot;&gt;&lt;label data-i18n=&quot;prodName&quot;&gt;Product Name&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;npName&quot; required placeholder=&quot;e.g., Gothic Zip Hoodie&quot; /&gt;&lt;/div&gt;
-
-        &lt;div style=&quot;display:grid; grid-template-columns:1fr 1fr; gap:10px;&quot;&gt;
-
-          &lt;div class=&quot;field&quot;&gt;&lt;label data-i18n=&quot;prodPrice&quot;&gt;Price (EGP)&lt;/label&gt;&lt;input type=&quot;number&quot; id=&quot;npPrice&quot; required min=&quot;0&quot; value=&quot;650&quot; /&gt;&lt;/div&gt;
-
-          &lt;div class=&quot;field&quot;&gt;&lt;label data-i18n=&quot;prodOldPrice&quot;&gt;Old Price (EGP)&lt;/label&gt;&lt;input type=&quot;number&quot; id=&quot;npOldPrice&quot; min=&quot;0&quot; value=&quot;950&quot; /&gt;&lt;/div&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;field&quot;&gt;
-
-          &lt;label data-i18n=&quot;prodCategory&quot;&gt;Category&lt;/label&gt;
-
-          &lt;select id=&quot;npCategory&quot; class=&quot;filter-select&quot; style=&quot;width:100%;&quot;&gt;
-
-            &lt;option value=&quot;hoodie&quot;&gt;THE HOODIE DROP&lt;/option&gt;
-
-            &lt;option value=&quot;pants&quot;&gt;THE PANTS DROP&lt;/option&gt;
-
-            &lt;option value=&quot;compression&quot;&gt;THE COMPRESSION DROP&lt;/option&gt;
-
-          &lt;/select&gt;
-
-        &lt;/div&gt;
-
-        &lt;div style=&quot;display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px;&quot;&gt;
-
-          &lt;div class=&quot;size-box&quot;&gt;&lt;label&gt;M&lt;/label&gt;&lt;input type=&quot;number&quot; id=&quot;npM&quot; min=&quot;0&quot; value=&quot;5&quot; /&gt;&lt;/div&gt;
-
-          &lt;div class=&quot;size-box&quot;&gt;&lt;label&gt;L&lt;/label&gt;&lt;input type=&quot;number&quot; id=&quot;npL&quot; min=&quot;0&quot; value=&quot;5&quot; /&gt;&lt;/div&gt;
-
-          &lt;div class=&quot;size-box&quot;&gt;&lt;label&gt;XL&lt;/label&gt;&lt;input type=&quot;number&quot; id=&quot;npXL&quot; min=&quot;0&quot; value=&quot;5&quot; /&gt;&lt;/div&gt;
-
-          &lt;div class=&quot;size-box&quot;&gt;&lt;label&gt;XXL&lt;/label&gt;&lt;input type=&quot;number&quot; id=&quot;npXXL&quot; min=&quot;0&quot; value=&quot;5&quot; /&gt;&lt;/div&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;field&quot;&gt;
-
-          &lt;label data-i18n=&quot;prodFabric&quot;&gt;Fabric Type&lt;/label&gt;
-
-          &lt;select id=&quot;npFabric&quot; class=&quot;filter-select&quot; style=&quot;width:100%;&quot;&gt;
-
-            &lt;option value=&quot;Heavyweight Cotton Fleece (ميلتون قطن تقيل)&quot;&gt;Heavyweight Cotton Fleece (ميلتون قطن تقيل)&lt;/option&gt;
-
-            &lt;option value=&quot;Compression Dry-Fit (كومبريشن دراي فيت)&quot;&gt;Compression Dry-Fit (كومبريشن دراي فيت)&lt;/option&gt;
-
-            &lt;option value=&quot;Cotton Melton / Stretch (ميلتون ستريتش)&quot;&gt;Cotton Melton / Stretch (ميلتون ستريتش)&lt;/option&gt;
-
-            &lt;option value=&quot;Summer Cotton Single Jersey (قطن صيفي)&quot;&gt;Summer Cotton Single Jersey (قطن صيفي)&lt;/option&gt;
-
-          &lt;/select&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;field&quot;&gt;
-
-          &lt;label data-i18n=&quot;prodFit&quot;&gt;Fit / Style&lt;/label&gt;
-
-          &lt;select id=&quot;npFit&quot; class=&quot;filter-select&quot; style=&quot;width:100%;&quot;&gt;
-
-            &lt;option value=&quot;Boxy Fit (بوكس فيت)&quot;&gt;Boxy Fit (بوكس فيت)&lt;/option&gt;
-
-            &lt;option value=&quot;Zip-Up Boxy Fit (سوستة بوكس فيت)&quot;&gt;Zip-Up Boxy Fit (سوستة بوكس فيت)&lt;/option&gt;
-
-            &lt;option value=&quot;Oversized (أوفر سايز)&quot;&gt;Oversized (أوفر سايز)&lt;/option&gt;
-
-            &lt;option value=&quot;Balloon Fit (بالون فيت)&quot;&gt;Balloon Fit (بالون فيت)&lt;/option&gt;
-
-            &lt;option value=&quot;Compression / Skin Fit (مجسم رياضي)&quot;&gt;Compression / Skin Fit (مجسم رياضي)&lt;/option&gt;
-
-            &lt;option value=&quot;Regular Fit (عادي)&quot;&gt;Regular Fit (عادي)&lt;/option&gt;
-
-          &lt;/select&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;field&quot;&gt;
-
-          &lt;label data-i18n=&quot;prodSizeNote&quot;&gt;Size Chart&lt;/label&gt;
-
-          &lt;select id=&quot;npSizeNote&quot; class=&quot;filter-select&quot; style=&quot;width:100%;&quot;&gt;
-
-            &lt;option value=&quot;Boxy/Hoodie — M: 55-68kg | L: 68-80kg | XL: 80-92kg | XXL: 92-110kg&quot;&gt;Hoodie / Boxy Fit Chart&lt;/option&gt;
-
-            &lt;option value=&quot;Oversized — M: 60-75kg | L: 75-90kg | XL: 90-105kg | XXL: 105+kg&quot;&gt;Oversized Chart&lt;/option&gt;
-
-            &lt;option value=&quot;Pants/Balloon — M: 30-32 | L: 32-34 | XL: 34-36 | XXL: 36-38&quot;&gt;Pants / Balloon Fit Chart&lt;/option&gt;
-
-            &lt;option value=&quot;Compression — M: 55-67kg | L: 67-78kg | XL: 78-90kg | XXL: 90-105kg&quot;&gt;Compression Shirt Chart&lt;/option&gt;
-
-          &lt;/select&gt;
-
-        &lt;/div&gt;
-
-        &lt;div class=&quot;field&quot;&gt;&lt;label data-i18n=&quot;prodFrontImg&quot;&gt;Front Image&lt;/label&gt;&lt;input type=&quot;file&quot; id=&quot;npImgFront&quot; accept=&quot;image/*&quot; required /&gt;&lt;/div&gt;
-
-        &lt;div class=&quot;field&quot;&gt;&lt;label data-i18n=&quot;prodBackImg&quot;&gt;Back Image (optional)&lt;/label&gt;&lt;input type=&quot;file&quot; id=&quot;npImgBack&quot; accept=&quot;image/*&quot; /&gt;&lt;/div&gt;
-
-        &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary btn-full&quot; id=&quot;submitAddProdBtn&quot; data-i18n=&quot;publishProduct&quot;&gt;Publish Product&lt;/button&gt;
-
-      &lt;/form&gt;
-
-    &lt;/div&gt;
-
-  &lt;/div&gt;
-
-  &lt;div id=&quot;toast&quot;&gt;&lt;/div&gt;
-
-  &lt;script&gt;
-
-    const SUPABASE_URL = &#39;https://rsxuwmcxoycmbvokvcyx.supabase.co&#39;;
-
-    const SUPABASE_KEY = &#39;sb_publishable_Ho-beZPA_drVhgHp0tX_RQ_DSp0sqmC&#39;;
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const CACHE_KEYS = {
-
-      orders: &#39;anger_cache_orders_v1&#39;,
-
-      inventory: &#39;anger_cache_inventory_v1&#39;,
-
-      lang: &#39;anger_lang&#39;,
-
-      pinHash: &#39;anger_admin_pin_hash_v1&#39;,
-
-      theme: &#39;anger_theme_v1&#39;
-
-    };
-
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 55;
-
-    const INACTIVE_STATUSES = [&#39;ملغي&#39;, &#39;مرتجع&#39;];
-
-    const STATUS_LIST = [&#39;جديد&#39;, &#39;تم التأكيد&#39;, &#39;تم الشحن&#39;, &#39;تم التسليم&#39;, &#39;ملغي&#39;, &#39;مرتجع&#39;];
-
-    const I18N = {
-
-      en: {
-
-        loginSub: &#39;Admin Orders &amp; Inventory Panel&#39;,
-
-        email: &#39;Email&#39;, password: &#39;Password&#39;, signIn: &#39;Sign In&#39;,
-
-        refresh: &#39;Refresh&#39;, logout: &#39;Logout&#39;, lock: &#39;Lock&#39;, changePin: &#39;PIN&#39;,
-
-        backToPin: &#39;Use PIN&#39;, useEmail: &#39;Use Email &amp; Password&#39;,
-
-        tabOrders: &#39;Orders &amp; Profit&#39;, tabInventory: &#39;Inventory &amp; Sizes&#39;,
-
-        kpiOrders: &#39;Active Orders&#39;, kpiSales: &#39;Total Sales&#39;, kpiCost: &#39;Total Cost&#39;, kpiProfit: &#39;Net Profit&#39;,
-
-        searchOrders: &#39;Search name, phone, item...&#39;, allStatuses: &#39;All Statuses&#39;,
-
-        stNew: &#39;New&#39;, stConfirmed: &#39;Confirmed&#39;, stShipped: &#39;Shipped&#39;, stDelivered: &#39;Delivered&#39;, stCancelled: &#39;Cancelled&#39;, stReturned: &#39;Returned&#39;,
-
-        colCustomer: &#39;Customer&#39;, colItems: &#39;Items&#39;, colCost: &#39;Cost&#39;, colPrice: &#39;Final Price&#39;, colProfit: &#39;Net Profit&#39;, colStatus: &#39;Status&#39;, colActions: &#39;Actions&#39;,
-
-        noOrders: &#39;No orders found.&#39;, noInventory: &#39;No inventory items found.&#39;,
-
-        save: &#39;Save&#39;, del: &#39;Delete&#39;, restockPlan: &#39;Restocking soon&#39;, addProduct: &#39;+ Add Product&#39;, addProductTitle: &#39;Add New Product&#39;, prodName: &#39;Product Name&#39;, prodPrice: &#39;Price (EGP)&#39;, prodOldPrice: &#39;Old Price (EGP)&#39;, prodCategory: &#39;Category&#39;, prodFabric: &#39;Fabric Type&#39;, prodFit: &#39;Fit / Style&#39;, prodSizeNote: &#39;Size Chart Note (optional)&#39;, prodFrontImg: &#39;Front Image&#39;, prodBackImg: &#39;Back Image (optional)&#39;, publishProduct: &#39;Publish Product&#39;,
-
-        hideSite: &#39;Hide&#39;, showSite: &#39;Show&#39;, hiddenBadge: &#39;HIDDEN&#39;,
-
-        shownToast: &#39;Product shown on website&#39;, hiddenToast: &#39;Product hidden from website&#39;,
-
-        inStock: &#39;In Stock&#39;, restocking: &#39;Restocking&#39;, soldOut: &#39;Sold Out&#39;,
-
-        online: &#39;Online&#39;, offline: &#39;Offline (Cached)&#39;,
-
-        savedOk: &#39;Saved successfully&#39;, deletedOk: &#39;Order deleted &amp; stock restored&#39;,
-
-        offlineErr: &#39;You are offline — connect to save changes&#39;,
-
-        confirmDelete: &#39;Delete this order? Active order stock will be restored.&#39;,
-
-        toggleLang: &#39;عربي&#39;, currency: &#39;EGP&#39;, loadedCache: &#39;Showing cached data (offline)&#39;,
-
-        pinEnterTitle: &#39;Enter the code&#39;, pinEnterSub: &#39;Λ И G E Я Admin Access&#39;,
-
-        pinSetTitle: &#39;Create a 6-digit PIN&#39;, pinSetSub: &#39;Used for quick &amp; offline unlock&#39;,
-
-        pinConfirmTitle: &#39;Confirm your PIN&#39;, pinConfirmSub: &#39;Re-enter the same 6 digits&#39;,
-
-        pinWrong: &quot;That code didn&#39;t work&quot;, pinMismatch: &#39;PINs do not match, try again&#39;,
-
-        pinVerifiedTitle: &quot;You&#39;re verified&quot;, pinVerifiedSub: &quot;Welcome back, it&#39;s really you&quot;,
-
-        pinSavedTitle: &#39;PIN saved&#39;, pinSavedSub: &#39;Your quick unlock is ready&#39;
-
-      },
-
-      ar: {
-
-        loginSub: &#39;لوحة تحكم الطلبات والمخزون&#39;,
-
-        email: &#39;البريد الإلكتروني&#39;, password: &#39;كلمة المرور&#39;, signIn: &#39;تسجيل الدخول&#39;,
-
-        refresh: &#39;تحديث&#39;, logout: &#39;خروج&#39;, lock: &#39;قفل&#39;, changePin: &#39;PIN&#39;,
-
-        backToPin: &#39;دخول بالـ PIN&#39;, useEmail: &#39;الدخول بالإيميل والباسورد&#39;,
-
-        tabOrders: &#39;الطلبات والأرباح&#39;, tabInventory: &#39;المخزون والمقاسات&#39;,
-
-        kpiOrders: &#39;الطلبات النشطة&#39;, kpiSales: &#39;إجمالي المبيعات&#39;, kpiCost: &#39;إجمالي التكلفة&#39;, kpiProfit: &#39;صافي الربح&#39;,
-
-        searchOrders: &#39;ابحث بالاسم أو الرقم أو القطعة...&#39;, allStatuses: &#39;كل الحالات&#39;,
-
-        stNew: &#39;جديد&#39;, stConfirmed: &#39;تم التأكيد&#39;, stShipped: &#39;تم الشحن&#39;, stDelivered: &#39;تم التسليم&#39;, stCancelled: &#39;ملغي&#39;, stReturned: &#39;مرتجع&#39;,
-
-        colCustomer: &#39;العميل&#39;, colItems: &#39;المنتجات&#39;, colCost: &#39;التكلفة&#39;, colPrice: &#39;سعر البيع&#39;, colProfit: &#39;صافي الربح&#39;, colStatus: &#39;الحالة&#39;, colActions: &#39;إجراءات&#39;,
-
-        noOrders: &#39;لا توجد طلبات.&#39;, noInventory: &#39;لا توجد منتجات في المخزون.&#39;,
-
-        save: &#39;حفظ&#39;, del: &#39;حذف&#39;, restockPlan: &#39;هيتوفر قريباً&#39;, addProduct: &#39;+ إضافة منتج&#39;, addProductTitle: &#39;إضافة منتج جديد&#39;, prodName: &#39;اسم المنتج&#39;, prodPrice: &#39;السعر (ج)&#39;, prodOldPrice: &#39;السعر قبل الخصم (ج)&#39;, prodCategory: &#39;القسم&#39;, prodFabric: &#39;نوع الخامة&#39;, prodFit: &#39;الموديل / التلبيس&#39;, prodSizeNote: &#39;ملاحظة جدول المقاسات (اختياري)&#39;, prodFrontImg: &#39;صورة أمامية&#39;, prodBackImg: &#39;صورة خلفية (اختياري)&#39;, publishProduct: &#39;نشر المنتج&#39;,
-
-        hideSite: &#39;إخفاء&#39;, showSite: &#39;إظهار&#39;, hiddenBadge: &#39;مخفي&#39;,
-
-        shownToast: &#39;تم إظهار المنتج على الموقع&#39;, hiddenToast: &#39;تم إخفاء المنتج من الموقع&#39;,
-
-        inStock: &#39;متوفر&#39;, restocking: &#39;قريباً&#39;, soldOut: &#39;نفذت الكمية&#39;,
-
-        online: &#39;متصل&#39;, offline: &#39;أوفلاين (محفوظ)&#39;,
-
-        savedOk: &#39;تم الحفظ بنجاح&#39;, deletedOk: &#39;تم حذف الطلب وإرجاع المخزون&#39;,
-
-        offlineErr: &#39;أنت أوفلاين — اتصل بالنت لحفظ التعديلات&#39;,
-
-        confirmDelete: &#39;هل تريد حذف هذا الطلب؟ سيتم إرجاع قطعه للمخزون إذا كان نشطاً.&#39;,
-
-        toggleLang: &#39;EN&#39;, currency: &#39;ج&#39;, loadedCache: &#39;عرض آخر بيانات محفوظة (أوفلاين)&#39;,
-
-        pinEnterTitle: &#39;أدخل رمز الدخول&#39;, pinEnterSub: &#39;دخول لوحة تحكم Λ И G E Я&#39;,
-
-        pinSetTitle: &#39;اختر رمز PIN من 6 أرقام&#39;, pinSetSub: &#39;للدخول السريع وأنت أوفلاين&#39;,
-
-        pinConfirmTitle: &#39;تأكيد رمز الـ PIN&#39;, pinConfirmSub: &#39;أعد إدخال نفس الـ 6 أرقام&#39;,
-
-        pinWrong: &#39;الرمز غير صحيح&#39;, pinMismatch: &#39;الرمزان غير متطابقين، حاول مرة أخرى&#39;,
-
-        pinVerifiedTitle: &#39;تم التحقق بنجاح&#39;, pinVerifiedSub: &#39;أهلاً بعودتك&#39;,
-
-        pinSavedTitle: &#39;تم حفظ الـ PIN&#39;, pinSavedSub: &#39;الدخول السريع جاهز الآن&#39;
-
-      }
-
-    };
-
-    const STATUS_LABEL_KEY = {
-
-      &#39;جديد&#39;: &#39;stNew&#39;, &#39;تم التأكيد&#39;: &#39;stConfirmed&#39;, &#39;تم الشحن&#39;: &#39;stShipped&#39;,
-
-      &#39;تم التسليم&#39;: &#39;stDelivered&#39;, &#39;ملغي&#39;: &#39;stCancelled&#39;, &#39;مرتجع&#39;: &#39;stReturned&#39;
-
-    };
-
-    let currentLang = localStorage.getItem(CACHE_KEYS.lang) || &#39;en&#39;;
-
-    let ordersData = [];
-
-    let inventoryData = [];
-
-    let toastTimer = null;
-
-    let pinBuffer = &#39;&#39;;
-
-    let pinMode = &#39;verify&#39;;
-
-    let tempSetupPin = &#39;&#39;;
-
-    let pinBusy = false;
-
-    function t(key) { return (I18N[currentLang] &amp;&amp; I18N[currentLang][key]) || key; }
-
-    function showToast(msg) {
-
-      const el = document.getElementById(&#39;toast&#39;);
-
-      el.textContent = msg;
-
-      el.classList.add(&#39;show&#39;);
-
-      clearTimeout(toastTimer);
-
-      toastTimer = setTimeout(() =&gt; el.classList.remove(&#39;show&#39;), 2600);
-
-    }
-
-    async function hashPin(pin) {
-
-      const data = new TextEncoder().encode(&#39;anger_salt_v1:&#39; + pin);
-
-      const buf = await crypto.subtle.digest(&#39;SHA-256&#39;, data);
-
-      return Array.from(new Uint8Array(buf)).map(b =&gt; b.toString(16).padStart(2, &#39;0&#39;)).join(&#39;&#39;);
-
-    }
-
-    function applyTheme(theme) {
-
-      localStorage.setItem(CACHE_KEYS.theme, theme);
-
-      document.documentElement.setAttribute(&#39;data-theme&#39;, theme);
-
-      const icon = theme === &#39;dark&#39; ? &#39;☀&#39; : &#39;☾&#39;;
-
-      [&#39;pinThemeBtn&#39;, &#39;loginThemeBtn&#39;, &#39;appThemeBtn&#39;].forEach(id =&gt; {
-
-        const el = document.getElementById(id);
-
-        if (el) el.textContent = icon;
-
-      });
-
-    }
-
-    function toggleTheme() {
-
-      const cur = document.documentElement.getAttribute(&#39;data-theme&#39;) || &#39;dark&#39;;
-
-      applyTheme(cur === &#39;dark&#39; ? &#39;light&#39; : &#39;dark&#39;);
-
-    }
-
-    function updateOnlineBadge() {
-
-      const badge = document.getElementById(&#39;netBadge&#39;);
-
-      const text = document.getElementById(&#39;netText&#39;);
-
-      if (navigator.onLine) {
-
-        badge.classList.remove(&#39;offline&#39;);
-
-        text.textContent = t(&#39;online&#39;);
-
-      } else {
-
-        badge.classList.add(&#39;offline&#39;);
-
-        text.textContent = t(&#39;offline&#39;);
-
-      }
-
-    }
-
-    function applyLanguage(lang) {
-
-      currentLang = lang;
-
-      localStorage.setItem(CACHE_KEYS.lang, lang);
-
-      document.documentElement.lang = lang;
-
-      document.documentElement.dir = lang === &#39;ar&#39; ? &#39;rtl&#39; : &#39;ltr&#39;;
-
-      document.querySelectorAll(&#39;[data-i18n]&#39;).forEach((el) =&gt; { el.textContent = t(el.dataset.i18n); });
-
-      document.querySelectorAll(&#39;[data-i18n-placeholder]&#39;).forEach((el) =&gt; { el.placeholder = t(el.dataset.i18nPlaceholder); });
-
-      document.getElementById(&#39;langBtn&#39;).textContent = t(&#39;toggleLang&#39;);
-
-      document.getElementById(&#39;loginLangBtn&#39;).textContent = t(&#39;toggleLang&#39;);
-
-      document.getElementById(&#39;pinLangBtn&#39;).textContent = t(&#39;toggleLang&#39;);
-
-      updateOnlineBadge();
-
-      updatePinHeader();
-
-      renderOrders();
-
-      renderInventory();
-
-    }
-
-    function updatePinHeader() {
-
-      const titleEl = document.getElementById(&#39;nmTitle&#39;);
-
-      const subEl = document.getElementById(&#39;nmSub&#39;);
-
-      subEl.classList.remove(&#39;is-error&#39;);
-
-      if (pinMode === &#39;setup&#39;) {
-
-        titleEl.textContent = t(&#39;pinSetTitle&#39;); subEl.textContent = t(&#39;pinSetSub&#39;);
-
-      } else if (pinMode === &#39;confirm&#39;) {
-
-        titleEl.textContent = t(&#39;pinConfirmTitle&#39;); subEl.textContent = t(&#39;pinConfirmSub&#39;);
-
-      } else {
-
-        titleEl.textContent = t(&#39;pinEnterTitle&#39;); subEl.textContent = t(&#39;pinEnterSub&#39;);
-
-      }
-
-    }
-
-    function updatePinUI(state = &#39;normal&#39;) {
-
-      const boxes = document.querySelectorAll(&#39;#nmBoxes .nm-box&#39;);
-
-      const boxesWrap = document.getElementById(&#39;nmBoxes&#39;);
-
-      const ringWrap = document.getElementById(&#39;nmRingWrap&#39;);
-
-      const ring = document.getElementById(&#39;nmRingProgress&#39;);
-
-      const iconShield = document.getElementById(&#39;nmIconShield&#39;);
-
-      const iconCheck = document.getElementById(&#39;nmIconCheck&#39;);
-
-      ringWrap.classList.remove(&#39;is-error&#39;, &#39;is-success&#39;);
-
-      boxesWrap.classList.remove(&#39;shake&#39;);
-
-      iconShield.style.display = &#39;block&#39;;
-
-      iconCheck.style.display = &#39;none&#39;;
-
-      const pct = pinBuffer.length / 6;
-
-      ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - pct));
-
-      boxes.forEach((box, idx) =&gt; {
-
-        box.classList.remove(&#39;active&#39;, &#39;filled&#39;, &#39;is-error&#39;, &#39;is-success&#39;);
-
-        box.textContent = pinBuffer[idx] || &#39;&#39;;
-
-        if (idx &lt; pinBuffer.length) box.classList.add(&#39;filled&#39;);
-
-        if (state === &#39;normal&#39; &amp;&amp; idx === pinBuffer.length &amp;&amp; pinBuffer.length &lt; 6) box.classList.add(&#39;active&#39;);
-
-        if (state === &#39;error&#39;) box.classList.add(&#39;is-error&#39;);
-
-        if (state === &#39;success&#39;) box.classList.add(&#39;is-success&#39;);
-
-      });
-
-      if (state === &#39;error&#39;) {
-
-        ringWrap.classList.add(&#39;is-error&#39;);
-
-        void boxesWrap.offsetWidth;
-
-        boxesWrap.classList.add(&#39;shake&#39;);
-
-      } else if (state === &#39;success&#39;) {
-
-        ringWrap.classList.add(&#39;is-success&#39;);
-
-        iconShield.style.display = &#39;none&#39;;
-
-        iconCheck.style.display = &#39;block&#39;;
-
-      }
-
-    }
-
-    function openPinScreen(mode) {
-
-      pinMode = mode; pinBuffer = &#39;&#39;; pinBusy = false;
-
-      document.getElementById(&#39;loginScreen&#39;).style.display = &#39;none&#39;;
-
-      document.getElementById(&#39;appScreen&#39;).style.display = &#39;none&#39;;
-
-      document.getElementById(&#39;pinScreen&#39;).style.display = &#39;flex&#39;;
-
-      document.getElementById(&#39;useEmailLoginBtn&#39;).style.display = mode === &#39;verify&#39; ? &#39;inline&#39; : &#39;none&#39;;
-
-      updatePinHeader(); updatePinUI(&#39;normal&#39;);
-
-    }
-
-    async function openDashboard() {
-
-      document.getElementById(&#39;pinScreen&#39;).style.display = &#39;none&#39;;
-
-      document.getElementById(&#39;loginScreen&#39;).style.display = &#39;none&#39;;
-
-      document.getElementById(&#39;appScreen&#39;).style.display = &#39;block&#39;;
-
-      await loadAllData();
-
-    }
-
-    async function handlePinComplete() {
-
-      pinBusy = true;
-
-      const titleEl = document.getElementById(&#39;nmTitle&#39;);
-
-      const subEl = document.getElementById(&#39;nmSub&#39;);
-
-      if (pinMode === &#39;setup&#39;) {
-
-        tempSetupPin = pinBuffer;
-
-        setTimeout(() =&gt; { pinMode = &#39;confirm&#39;; pinBuffer = &#39;&#39;; pinBusy = false; updatePinHeader(); updatePinUI(&#39;normal&#39;); }, 200);
-
-        return;
-
-      }
-
-      if (pinMode === &#39;confirm&#39;) {
-
-        if (pinBuffer !== tempSetupPin) {
-
-          subEl.textContent = t(&#39;pinMismatch&#39;); subEl.classList.add(&#39;is-error&#39;); updatePinUI(&#39;error&#39;);
-
-          setTimeout(() =&gt; { pinMode = &#39;setup&#39;; tempSetupPin = &#39;&#39;; pinBuffer = &#39;&#39;; pinBusy = false; updatePinHeader(); updatePinUI(&#39;normal&#39;); }, 950);
-
-          return;
-
-        }
-
-        const hashed = await hashPin(pinBuffer);
-
-        localStorage.setItem(CACHE_KEYS.pinHash, hashed);
-
-        titleEl.textContent = t(&#39;pinSavedTitle&#39;); subEl.textContent = t(&#39;pinSavedSub&#39;); subEl.classList.remove(&#39;is-error&#39;);
-
-        updatePinUI(&#39;success&#39;);
-
-        setTimeout(() =&gt; { pinBusy = false; openDashboard(); }, 850);
-
-        return;
-
-      }
-
-      const savedHash = localStorage.getItem(CACHE_KEYS.pinHash);
-
-      const inputHash = await hashPin(pinBuffer);
-
-      if (inputHash === savedHash) {
-
-        titleEl.textContent = t(&#39;pinVerifiedTitle&#39;); subEl.textContent = t(&#39;pinVerifiedSub&#39;); subEl.classList.remove(&#39;is-error&#39;);
-
-        updatePinUI(&#39;success&#39;);
-
-        setTimeout(() =&gt; { pinBusy = false; openDashboard(); }, 850);
-
-      } else {
-
-        subEl.textContent = t(&#39;pinWrong&#39;); subEl.classList.add(&#39;is-error&#39;); updatePinUI(&#39;error&#39;);
-
-        setTimeout(() =&gt; { pinBuffer = &#39;&#39;; pinBusy = false; updatePinHeader(); updatePinUI(&#39;normal&#39;); }, 900);
-
-      }
-
-    }
-
-    function pressDigit(d) {
-
-      if (pinBusy || pinBuffer.length &gt;= 6) return;
-
-      pinBuffer += d; updatePinUI(&#39;normal&#39;);
-
-      if (pinBuffer.length === 6) handlePinComplete();
-
-    }
-
-    function backspacePin() { if (pinBusy || !pinBuffer.length) return; pinBuffer = pinBuffer.slice(0, -1); updatePinUI(&#39;normal&#39;); }
-
-    function clearPin() { if (pinBusy) return; pinBuffer = &#39;&#39;; updatePinUI(&#39;normal&#39;); }
-
-    function fmtMoney(n) { return `${(Number(n) || 0).toLocaleString(&#39;en-US&#39;)} ${t(&#39;currency&#39;)}`; }
-
-    function saveCache() {
-
-      try {
-
-        localStorage.setItem(CACHE_KEYS.orders, JSON.stringify(ordersData));
-
-        localStorage.setItem(CACHE_KEYS.inventory, JSON.stringify(inventoryData));
-
-      } catch (_) {}
-
-    }
-
-    function loadCache() {
-
-      try {
-
-        const o = localStorage.getItem(CACHE_KEYS.orders);
-
-        const i = localStorage.getItem(CACHE_KEYS.inventory);
-
-        if (o) ordersData = JSON.parse(o);
-
-        if (i) inventoryData = JSON.parse(i);
-
-      } catch (_) {}
-
-    }
-
-    async function loadAllData() {
-
-      if (!navigator.onLine) {
-
-        loadCache(); renderOrders(); renderInventory();
-
-        showToast(t(&#39;loadedCache&#39;)); return;
-
-      }
-
-      try {
-
-        const [ordersRes, invRes] = await Promise.all([
-
-          sb.from(&#39;orders&#39;).select(&#39;*&#39;).order(&#39;id&#39;, { ascending: false }),
-
-          sb.from(&#39;inventory&#39;).select(&#39;*&#39;).order(&#39;product_id&#39;, { ascending: true })
-
-        ]);
-
-        if (ordersRes.error) throw ordersRes.error;
-
-        if (invRes.error) throw invRes.error;
-
-        ordersData = ordersRes.data || [];
-
-        inventoryData = invRes.data || [];
-
-        saveCache(); renderOrders(); renderInventory();
-
-      } catch (err) {
-
-        loadCache(); renderOrders(); renderInventory();
-
-        showToast(t(&#39;loadedCache&#39;));
-
-      }
-
-    }
-
-    async function adjustInventoryFromDetails(itemsDetails, delta) {
-
-      if (!itemsDetails || !inventoryData.length) return;
-
-      const lines = String(itemsDetails).split(&#39;\n&#39;).map(l =&gt; l.trim()).filter(Boolean);
-
-      const sizeMap = { M: &#39;size_m&#39;, L: &#39;size_l&#39;, XL: &#39;size_xl&#39;, XXL: &#39;size_xxl&#39; };
-
-      for (let i = 0; i &lt; lines.length; i++) {
-
-        const combined = (lines[i] + &#39; &#39; + (lines[i + 1] || &#39;&#39;)).toLowerCase();
-
-        const matchInv = inventoryData.find((inv) =&gt; {
-
-          const name = (inv.product_name || inv.name || &#39;&#39;).toLowerCase();
-
-          return name &amp;&amp; lines[i].toLowerCase().includes(name);
-
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Λ И G E Я</title>
+    <meta name="google-site-verification" content="BBiuBLETdLxysiWV_vBXGaYJ-EXlosJoqJqsrhrGWjc" />
+    <meta name="google-site-verification" content="83gf4TmC49Iu6Gus072x1bhn_fpXwZJ2j1k8fucouWE" />
+    <meta name="description" content="Anger Studio - The premier Egyptian brand specialized in athletic compression t-shirts and dark gothic streetwear.">
+    <meta name="keywords" content="Anger, anger wear, anger studio, compression t-shirt egypt, streetwear">
+    <link rel="canonical" href="https://anger-wear.online/">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cairo:wght@400;600;700;900&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    
+    <!-- External CSS File -->
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="nav-menu-btn" onclick="toggleMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        <div class="nav-center">
+            <div class="nav-brand-text">Λ И G E Я</div>
+        </div>
+        <div class="nav-right"></div>
+    </nav>
+
+    <!-- شريط الصور المتحرك المصغر تحت الـ Navbar مباشرة -->
+    <div class="global-navbar-ticker">
+        <div class="hero-ticker-track">
+            <div class="hero-ticker-slide"><img src="hero-5.jpg" alt="Hero 5" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-6.jpg" alt="Hero 6" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-7.jpg" alt="Hero 7" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-8.jpg" alt="Hero 8" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-9.jpg" alt="Hero 9" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-10.jpg" alt="Hero 10" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-11.jpg" alt="Hero 11" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-12.jpg" alt="Hero 12" loading="lazy"></div>
+
+            <!-- التكرار للحركة السلسة المستمرة -->
+            <div class="hero-ticker-slide"><img src="hero-5.jpg" alt="Hero 5" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-6.jpg" alt="Hero 6" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-7.jpg" alt="Hero 7" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-8.jpg" alt="Hero 8" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-9.jpg" alt="Hero 9" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-10.jpg" alt="Hero 10" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-11.jpg" alt="Hero 11" loading="lazy"></div>
+            <div class="hero-ticker-slide"><img src="hero-12.jpg" alt="Hero 12" loading="lazy"></div>
+        </div>
+    </div>
+
+    <div class="menu-sidebar" id="menuSidebar">
+        <div class="menu-header">
+            <button class="close-menu-btn" onclick="toggleMenu()">✕</button>
+        </div>
+        <div class="menu-links">
+            <a href="#">Home</a>
+            <a href="#collectionStart">Products</a>
+            <a href="#" onclick="openFabricModal(event)">Fabric Info</a>
+            <a href="#" onclick="openAboutModal(event)">About Us (The Abyss)</a>
+            
+            <hr class="menu-divider">
+            
+            <div class="complaints-section">
+                <span class="complaints-title">💀 Support & Complaints</span>
+                <div class="complaints-buttons">
+                    <a href="https://wa.me/201275859172?text=I%20have%20a%20complaint%20or%20inquiry%20regarding%20%CE%9B%20%D0%98%20G%20E%20%D0%Я" target="_blank" class="complaint-btn wa-btn">
+                        💬 WhatsApp Support
+                    </a>
+                    <a href="tel:+201275859172" class="complaint-btn call-btn">
+                        📞 Direct Call
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <video autoplay loop muted playsinline webkit-playsinline class="hero-video">
+            <source src="bg-background.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-badge">THE ELITE APPAREL SANCTUARY</div>
+            <h1 class="cinematic-title">Λ И G E Я</h1>
+            <div class="cinematic-tagline">𝖂𝖊𝖑𝖈𝖔𝖒𝖊 𝖙𝖔 𝖙𝖍𝖊 𝕬𝖇𝖞𝖘𝖘</div>
+            <p class="cinematic-subtitle">Engineered for the merciless. High-performance athletic compression and uncompromising dark gothic aesthetics built from raw iron and absolute power.</p>
+            <a href="#collectionStart" class="hero-cta-btn">Explore The Drops</a>
+        </div>
+    </div>
+
+    <div class="marquee-bar">
+        <div class="marquee-content">
+            𝖂𝖊𝖑𝖈𝖔𝖒𝖊 𝖙𝖔 𝖙𝖍𝖊 𝕬𝖇𝖞𝖘𝖘. 𝖂𝖊 𝖍𝖆𝖛𝖊 𝖇𝖊𝖊𝖓 𝖊𝖝𝖕𝖊𝖈𝖙𝖎𝖓𝖌 𝖞𝖔𝖚. &nbsp;&nbsp;&nbsp; 
+            𝖂𝖊𝖑𝖈𝖔𝖒𝖊 𝖙𝖔 𝖙𝖍𝖊 𝕬𝖇𝖞𝖘𝖘. 𝖂𝖊 𝖍𝖆𝖛𝖊 𝖇𝖊𝖊𝖓 𝖖𝖚𝖎𝖊𝖙𝖑𝖞 𝖜𝖆𝖎𝖙𝖎𝖓𝖌 𝖋𝖔𝖗 𝖞𝖔𝖚.
+        </div>
+    </div>
+
+    <!-- 2. HOODIE DROP SECTION -->
+    <section class="collection-section">
+        <h2 class="collection-title">THE HOODIE DROP</h2>
+        <div class="products-grid">
+            <div class="product-card Restock-ing" onclick="openProductModal(event, 5, 'zip-upBoxy Fit', 700, 'prod5-front.jpg', 'prod5-back.jpg')">
+                <span class="Restock-ing-badge">RESTOCKING</span>
+                <div class="product-img-box">
+                    <img src="prod5-front.jpg" alt="zip-upBoxy Fit" class="img-front">
+                    <img src="prod5-back.jpg" alt="zip-upBoxy Fit" class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">zip-upBoxy Fit</div>
+                    <div class="product-price">EGP 700 <span>EGP 1050</span></div>
+                </div>
+            </div>
+
+            <div class="product-card" onclick="openProductModal(event, 19, 'Round Box Fit', 600, 'prod19-front.jpg.jpg', 'prod19-back.jpg')">
+                <div class="product-img-box">
+                    <img src="prod19-front.jpg.jpg" alt="Round Box Fit " class="img-front">
+                    <img src="prod19-back.jpg" alt="Round Box Fit " class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">Round Box Fit </div>
+                    <div class="product-price">EGP 600<span>EGP 900</span></div>
+                </div>
+            </div>
+
+            <div class="product-card Restock-ing" onclick="openProductModal(event, 6, 'Boxy Fit Hoodie', 650, 'prod6-front.jpg', 'prod6-back.jpg')">
+                <span class="Restock-ing-badge">RESTOCKING</span>
+                <div class="product-img-box">
+                    <img src="prod6-front.jpg" alt="Boxy Fit Hoodie" class="img-front">
+                    <img src="prod6-back.jpg" alt="Boxy Fit Hoodie" class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">Boxy Fit Hoodie</div>
+                    <div class="product-price">EGP 650 <span>EGP 970</span></div>
+                </div>
+            </div>
+            
+            <div class="product-card sold-out" onclick="openProductModal(event, 7, 'Anger suit', 1200, 'prod7-front.jpg', 'prod7-back.jpg')">
+                <span class="sold-out-badge">SOLD OUT</span>
+                <div class="product-img-box">
+                    <img src="prod7-front.jpg" alt="Anger suit" class="img-front">
+                    <img src="prod7-back.jpg" alt="Anger suit" class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">Anger suit</div>
+                    <div class="product-price">EGP 1200 <span>EGP 2250</span></div>
+                </div>
+            </div>
+            
+            <div class="product-card sold-out" onclick="openProductModal(event, 8, 'Anger suit', 1200, 'prod8-front.jpg', 'prod7-back.jpg')">
+                <span class="sold-out-badge">SOLD OUT</span>
+                <div class="product-img-box">
+                    <img src="prod8-front.jpg" alt="Anger suit" class="img-front">
+                    <img src="prod7-back.jpg" alt="Anger suit" class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">Anger suit</div>
+                    <div class="product-price">EGP 1200 <span>EGP 2250</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. PANTS DROP SECTION -->
+    <section class="collection-section">
+        <h2 class="collection-title">THE PANTS DROP</h2>
+        <div class="products-grid">
+            <div class="product-card" onclick="openProductModal(event, 11, 'Balloon Fit Pants', 600, 'pants1-LightGrey.jpg', 'pants1back-LightGrey.jpg')">
+                <div class="product-img-box">
+                    <img src="pants1-LightGrey.jpg" alt="Balloon Fit Pants" class="img-front">
+                    <img src="pants1back-LightGrey.jpg" alt="Balloon Fit Pants" class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">Balloon Fit Pants</div>
+                    <div class="product-price">EGP 600 <span>EGP 890</span></div>
+                </div>
+            </div>
+
+            <div class="product-card Restock-ing" onclick="openProductModal(event, 12, 'Balloon Fit Pants', 600, 'pants2-Black.jpg', 'pants2back-Black.jpg')">
+                <span class="Restock-ing-badge">RESTOCKING</span>
+                <div class="product-img-box">
+                    <img src="pants2-Black.jpg" alt="Balloon Fit Pants" class="img-front">
+                    <img src="pants2back-Black.jpg" alt="Balloon Fit Pants" class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">Balloon Fit Pants</div>
+                    <div class="product-price">EGP 600 <span>EGP 890</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 1. COMPRESSION DROP SECTION -->
+    <section class="collection-section" id="collectionStart">
+        <h2 class="collection-title">THE COMPRESSION DROP</h2>
+        <div class="products-grid">
+            <div class="product-card Restock-ing" onclick="openProductModal(event, 1, 'Anger COMPRESSION DROP 01', 350, 'prod1-front.jpg', 'prod1-back.jpg')">
+                <span class="Restock-ing-badge">RESTOCKING</span>
+                <div class="product-img-box">
+                    <img src="prod1-front.jpg" alt="Anger" class="img-front">
+                    <img src="prod1-back.jpg" alt="Anger" class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">Anger COMPRESSION DROP 01</div>
+                    <div class="product-price">EGP 350 <span>EGP 550</span></div>
+                </div>
+            </div>
+
+            <div class="product-card Restock-ing" onclick="openProductModal(event, 2, 'Anger COMPRESSION DROP 02', 350, 'prod2-front.jpg', 'prod2-back.jpg')">
+                <span class="Restock-ing-badge">RESTOCKING</span>
+                <div class="product-img-box">
+                    <img src="prod2-front.jpg" alt="Anger" class="img-front">
+                    <img src="prod2-back.jpg" alt="Anger" class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">Anger COMPRESSION DROP 02</div>
+                    <div class="product-price">EGP 350 <span>EGP 550</span></div>
+                </div>
+            </div>
+
+            <div class="product-card Restock-ing" onclick="openProductModal(event, 3, 'BAT MAN COMPRESSION DROP 03', 350, 'prod3-front.jpg', 'prod3-back.jpg')">
+                <span class="Restock-ing-badge">RESTOCKING</span>
+                <div class="product-img-box">
+                    <img src="prod3-front.jpg" alt="Anger" class="img-front">
+                    <img src="prod3-back.jpg" alt="Anger" class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">BAT MAN COMPRESSION DROP 03</div>
+                    <div class="product-price">EGP 350 <span>EGP 550</span></div>
+                </div>
+            </div>
+            
+            <div class="product-card Restock-ing" onclick="openProductModal(event, 4, 'BAT MAN COMPRESSION DROP 04', 350, 'prod4-front.jpg', 'prod4-back.png')">
+                <span class="Restock-ing-badge">RESTOCKING</span>
+                <div class="product-img-box">
+                    <img src="prod4-front.jpg" alt="Anger" class="img-front">
+                    <img src="prod4-back.png" alt="Anger" class="img-back">
+                </div>
+                <div class="product-details">
+                    <div class="product-card-title">BAT MAN COMPRESSION DROP 04</div>
+                    <div class="product-price">EGP 350 <span>EGP 550</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. LOOKBOOK TICKER SECTION -->
+    <section class="lookbook-ticker-section">
+        <div class="lookbook-ticker-header">
+            <h2>🔥 Λ И G E Я LOOKBOOK</h2>
+            <p>On-field performance & heavyweight aesthetic</p>
+        </div>
+
+        <div class="ticker-wrapper">
+            <div class="ticker-track">
+                <div class="ticker-slide"><img src="suit-1.jpg" alt="Anger Lookbook 1" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-2.jpg" alt="Anger Lookbook 2" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-3.jpg" alt="Anger Lookbook 3" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-4.jpg" alt="Anger Lookbook 4" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-5.jpg" alt="Anger Lookbook 5" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-6.jpg" alt="Anger Lookbook 6" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-7.jpg" alt="Anger Lookbook 7" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-8.jpg" alt="Anger Lookbook 8" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-9.jpg" alt="Anger Lookbook 9" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-10.jpg" alt="Anger Lookbook 10" loading="lazy"></div>
+
+                <div class="ticker-slide"><img src="suit-1.jpg" alt="Anger Lookbook 1" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-2.jpg" alt="Anger Lookbook 2" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-3.jpg" alt="Anger Lookbook 3" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-4.jpg" alt="Anger Lookbook 4" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-5.jpg" alt="Anger Lookbook 5" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-6.jpg" alt="Anger Lookbook 6" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-7.jpg" alt="Anger Lookbook 7" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-8.jpg" alt="Anger Lookbook 8" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-9.jpg" alt="Anger Lookbook 9" loading="lazy"></div>
+                <div class="ticker-slide"><img src="suit-10.jpg" alt="Anger Lookbook 10" loading="lazy"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modals -->
+    <div class="fabric-modal-overlay" id="fabricModal" onclick="closeFabricModalOutsideClick(event)">
+      <div class="fabric-modal-content">
+        <button class="close-fabric-btn" onclick="closeFabricModal()">X</button>
+        <h3 class="fabric-title">🔥 Λ И G E Я Fabric & Specs</h3>
+        
+        <div class="fabric-tabs" style="display: flex; gap: 10px; margin: 15px 0 20px 0; border-bottom: 2px solid #333; padding-bottom: 10px; overflow-x: auto;">
+          <button class="tab-btn active" onclick="switchFabricTab('compression')" style="background: none; border: none; color: #fff; font-weight: bold; cursor: pointer; padding: 5px 10px; border-bottom: 2px solid #ff4444; font-size: 14px; white-space: nowrap;">Compression</button>
+          <button class="tab-btn" onclick="switchFabricTab('hoodies')" style="background: none; border: none; color: #aaa; font-weight: bold; cursor: pointer; padding: 5px 10px; border-bottom: 2px solid transparent; font-size: 14px; white-space: nowrap;">Hoodies (ميلتون)</button>
+          <button class="tab-btn" onclick="switchFabricTab('pants')" style="background: none; border: none; color: #aaa; font-weight: bold; cursor: pointer; padding: 5px 10px; border-bottom: 2px solid transparent; font-size: 14px; white-space: nowrap;">Pants (البناطيل)</button>
+        </div>
+
+        <div id="compressionTab" class="fabric-tab-content">
+          <p class="fabric-subtitle">Compression t-shirts engineered for maximum performance:</p>
+          <div class="fabric-features">
+            <div class="feature-item">
+              <span class="feature-icon">🛡️</span>
+              <div>
+                <h4>High Compression & Flexibility</h4>
+                <p>Provides optimal muscle pressure to improve circulation and reduce fatigue, featuring premium 4-way stretch mobility.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon">💧</span>
+              <div>
+                <h4>Dry-Fit Sweat Wicking</h4>
+                <p>Advanced moisture-wicking technology pulls sweat away from your skin, keeping you dry during intense workouts.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon">🧵</span>
+              <div>
+                <h4>Flat-lock Stitching</h4>
+                <p>Seamless flat seams completely eliminate skin chafing and friction, built to withstand heavy lifting.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="hoodiesTab" class="fabric-tab-content" style="display: none;">
+          <p class="fabric-subtitle">Heavyweight Cotton Fleece Hoodies built for warmth & style:</p>
+          <div class="fabric-features">
+            <div class="feature-item">
+              <span class="feature-icon">🧥</span>
+              <div>
+                <h4>Heavyweight Cotton Fleece (ميلتون قطن)</h4>
+                <p>Premium heavy cotton fleece offering supreme thermal warmth, solid structure, and exceptional durability for daily wear and winter training.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon">☁️</span>
+              <div>
+                <h4>Ultra-Soft Brushed Interior</h4>
+                <p>Plush brushed inner lining designed for maximum softness, comfort, and heat retention against the skin.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon">🎨</span>
+              <div>
+                <h4>High-Density Rubber Printing (طباعة رابر)</h4>
+                <p>Durable tactile rubber print engineered with high-density finish to resist cracking, peeling, and fading wash after wash.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pantsTab" class="fabric-tab-content" style="display: none;">
+          <p class="fabric-subtitle">Athletic & Casual Pants engineered for ultimate comfort:</p>
+          <div class="fabric-features">
+            <div class="feature-item">
+              <span class="feature-icon">👖</span>
+              <div>
+                <h4>Premium Cotton Melton / Stretch Fabric</h4>
+                <p>Designed with durable fabrics offering high flexibility, comfortable fit, and movement freedom during training or everyday use.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon">⚙️</span>
+              <div>
+                <h4>Reinforced Stitching & Pockets</h4>
+                <p>Built with secure zip pockets and heavy-duty stitching to withstand heavy motion and secure your essentials.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon">🎨</span>
+              <div>
+                <h4>High-Density Rubber Printing (طباعة رابر)</h4>
+                <p>Featuring premium rubber logos and details designed to maintain shape and high durability over long-term use.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-modal-overlay" id="aboutModal" onclick="closeAboutModalOnOutsideClick(event)">
+        <div class="about-modal-content">
+            <button class="close-about-btn" onclick="closeAboutModal()">✕</button>
+            <h3 class="about-title">💀 WELCOME TO THE ABYSS</h3>
+            <div class="about-text-content">
+                <p class="dark-quote">"We don't just make athletic wear.. We arm the monsters that wake up in the dark."</p>
+                <p class="about-p">
+                    <strong>Λ И G E Я</strong> is the final sanctuary for those fueled by pain, those who make heavy iron their personal symphony. We are here to transform your suppressed rage into a devastating force that breaks all limits.
+                </p>
+                <p class="about-p">
+                    Fear? Left behind. Fatigue? Our fuel. <strong>Λ И G E Я</strong> compression gear is designed to stick like a second skin, giving you the dominance that commands the room.
+                </p>
+                <p class="dark-footer-quote">WE ARE BORN IN RAGE. WE LIVE IN IRON.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="review-overlay" id="reviewOverlay" onclick="closeReviewModalOnOutsideClick(event)">
+        <div class="review-modal">
+            <button class="close-review-modal-btn" onclick="closeReviewAndReset()">✕</button>
+            <h3 class="review-title">🔥 Join The Elite</h3>
+            <p class="review-subtitle">How was your experience with Λ И G E Я gear?</p>
+            
+            <div class="form-group">
+                <label>Your Full Name</label>
+                <input type="text" id="reviewerName" placeholder="e.g., John Doe">
+            </div>
+
+            <div class="rating-stars" id="ratingStars">
+                <span class="star" data-value="1">★</span>
+                <span class="star" data-value="2">★</span>
+                <span class="star" data-value="3">★</span>
+                <span class="star" data-value="4">★</span>
+                <span class="star" data-value="5">★</span>
+            </div>
+
+            <div class="form-group">
+                <label>Your Review Message</label>
+                <textarea id="reviewText" placeholder="What does it feel like to wear your rage?..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="submit-order-btn" onclick="submitReview()">Submit to The Abyss</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mavin-footer">
+        <div class="mavin-footer-container">
+            <div class="footer-nav-menu">
+                <a href="https://wa.me/201275859172?text=I%20have%20a%20complaint%20or%20inquiry%20regarding%20%CE%9B%20%D0%98%20G%20E%20%D0%Я" target="_blank">Help Center</a>
+                <a href="#" onclick="openReviewModalFromFooter(event)">Submit Review</a>
+                <a href="#" onclick="openFabricModal(event)">Fabric Info</a>
+                <a href="#" onclick="openAboutModal(event)">About Us</a>
+            </div>
+            
+            <div class="footer-socials-row">
+                <a href="https://www.instagram.com/anger.wear_1?igsh=MTcxZGZuenIwNHQ1cw==" target="_blank" aria-label="Instagram">
+                    <i class="fa-brands fa-instagram"></i>
+                </a>
+                <a href="https://wa.me/201275859172" target="_blank" aria-label="WhatsApp">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+            </div>
+
+            <div class="footer-copyright-row">
+                <p class="footer-copyright">&copy; 2026 Λ И G E Я. Built from anger.</p>
+            </div>
+        </div>
+        <button class="scroll-top-btn" onclick="scrollToTop()" aria-label="Scroll to top">▲</button>
+    </footer>
+
+    <!-- Product & Cart Modals -->
+    <div class="product-modal-overlay" id="productModal" onclick="closeProductModalOnOutsideClick(event)">
+        <div class="product-modal-content">
+            <button class="close-modal-btn" onclick="closeProductModal()">✕</button>
+            <div class="modal-body-layout">
+                <div class="modal-images-side">
+                    <div class="modal-main-img-container">
+                        <img id="modalMainImage" src="" alt="Product Large View">
+                        <button class="img-nav-btn prev-btn" onclick="switchModalImage(-1)">❮</button>
+                        <button class="img-nav-btn next-btn" onclick="switchModalImage(1)">❯</button>
+                    </div>
+                    <div class="modal-thumbnails">
+                        <img id="thumbFront" src="" onclick="setModalImage(this.src, 0)" class="active-thumb">
+                        <img id="thumbBack" src="" onclick="setModalImage(this.src, 1)">
+                    </div>
+                </div>
+
+                <div class="modal-details-side">
+                    <h2 id="modalProductTitle" class="modal-product-title"></h2>
+                    <div id="modalProductPrice" class="modal-product-price"></div>
+
+                    <div class="size-section-title">Select Size:</div>
+                    <div class="modal-sizes-select">
+                        <label><input type="radio" name="modal-size" value="M" checked><span>M</span></label>
+                        <label><input type="radio" name="modal-size" value="L"><span>L</span></label>
+                        <label><input type="radio" name="modal-size" value="XL"><span>XL</span></label>
+                        <label><input type="radio" name="modal-size" value="XXL"><span>XXL</span></label>
+                    </div>
+
+                    <div class="size-guide-container">
+                        <div class="size-guide-header">
+                            <div id="sizeGuideTitle" class="size-guide-title">📐 Approximate Size Chart:</div>
+                            <div id="sizeGuideSketch" class="size-guide-sketch" aria-hidden="true"></div>
+                        </div>
+                        <div id="sizeGuideTableWrapper"></div>
+                    </div>
+
+                    <div class="modal-action-buttons">
+                        <button id="modalBuyNowBtn" class="modal-buy-now-btn" onclick="buyItNowFromModal()">Buy It Now</button>
+                        <button id="modalAddToCartBtn" class="modal-add-to-cart-btn" onclick="addFromModalToCart()">Add To Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-controls-container">
+        <div class="floating-cart" onclick="toggleCart()">
+            <svg viewBox="0 0 24 24" class="cart-svg-icon">
+                <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+            </svg>
+            <span class="cart-count" id="cartCount">0</span>
+        </div>
+    </div>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>Shopping Cart</h3>
+            <button class="close-cart-btn" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p class="empty-msg">Your cart is empty</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total-box">
+                <span>Total Amount:</span>
+                <span id="cartTotal">0 EGP</span>
+            </div>
+            <button class="checkout-btn" onclick="openCheckoutForm()">Proceed To Order</button>
+        </div>
+    </div>
+
+    <div class="checkout-overlay" id="checkoutOverlay" onclick="closeCheckoutFormOnOutsideClick(event)">
+        <div class="checkout-modal">
+            <h3>Order Shipping Details</h3>
+            <form id="orderForm" action="https://formspree.io/f/xgoqadvg" method="POST" onsubmit="sendOrder(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="clientName" name="clientName" required placeholder="John Doe...">
+                </div>
+                <div class="form-group">
+                    <label>Final Total Price</label>
+                    <input type="text" id="finalTotalDisplay" name="finalTotal" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Primary Phone Number</label>
+                    <input type="tel" id="clientPhone1" name="clientPhone1" required placeholder="01xxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>Alternative Phone Number</label>
+                    <input type="tel" id="clientPhone2" name="clientPhone2" required placeholder="01xxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>Full Delivery Address</label>
+                    <textarea id="clientAddress" name="clientAddress" required placeholder="Governorate, City, Street name, Building..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <input type="hidden" id="orderedProductsDetails" name="productsDetails">
+                    <button type="submit" class="submit-order-btn">Submit Order</button>
+                    <button type="button" class="cancel-btn" onclick="closeCheckoutForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <audio id="bgAudio" loop>
+        <source src="background-sound.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- External JavaScript File -->
+    <script src="script.js"></script>
+
+    <!-- ربط الطلبات والمخزون وقفل المقاسات وإخفاء/إظهار المنتجات تلقائياً -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      const STORE_DB = supabase.createClient(
+        'https://rsxuwmcxoycmbvokvcyx.supabase.co',
+        'sb_publishable_Ho-beZPA_drVhgHp0tX_RQ_DSp0sqmC'
+      );
+
+      window.ANGER_INVENTORY = {};
+      window.CURRENT_OPEN_PID = null;
+
+      // قفل المقاسات اللي كميتها 0 جوا نافذة المنتج
+      function applySizeLocksForProduct(pid) {
+        const inv = window.ANGER_INVENTORY[pid];
+        if (!inv) return;
+
+        const sizeStock = {
+          'M': Number(inv.size_m) || 0,
+          'L': Number(inv.size_l) || 0,
+          'XL': Number(inv.size_xl) || 0,
+          'XXL': Number(inv.size_xxl) || 0
+        };
+
+        const buyBtn = document.getElementById('modalBuyNowBtn');
+        const addBtn = document.getElementById('modalAddToCartBtn');
+        let firstAvailable = null;
+
+        document.querySelectorAll('input[name="modal-size"]').forEach(radio => {
+          const val = radio.value.toUpperCase();
+          const label = radio.closest('label');
+          const qty = sizeStock[val] ?? 0;
+
+          if (qty <= 0) {
+            radio.disabled = true;
+            radio.checked = false;
+            if (label) {
+              label.style.opacity = '0.35';
+              label.style.pointerEvents = 'none';
+              label.style.textDecoration = 'line-through';
+            }
+          } else {
+            radio.disabled = false;
+            if (!firstAvailable) firstAvailable = radio;
+            if (label) {
+              label.style.opacity = '1';
+              label.style.pointerEvents = 'auto';
+              label.style.textDecoration = 'none';
+            }
+          }
         });
 
-        if (!matchInv) continue;
-
-        const sizeMatch = combined.match(/(?:المقاس|size)\s*[:\-]?\s*(xxl|xl|l|m)\b/i);
-
-        const qtyMatch = combined.match(/(?:الكمية|qty|x)\s*[:\-]?\s*(\d+)/i);
-
-        const sizeKey = sizeMatch ? sizeMap[sizeMatch[1].toUpperCase()] : null;
-
-        const qty = qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10)) : 1;
-
-        if (!sizeKey) continue;
-
-        const newQty = Math.max(0, (Number(matchInv[sizeKey]) || 0) + delta * qty);
-
-        const { error } = await sb.from(&#39;inventory&#39;).update({ [sizeKey]: newQty, updated_at: new Date().toISOString() }).eq(&#39;product_id&#39;, matchInv.product_id);
-
-        if (!error) matchInv[sizeKey] = newQty;
-
+        if (firstAvailable) {
+          firstAvailable.checked = true;
+          if (buyBtn) {
+            buyBtn.disabled = false;
+            buyBtn.style.opacity = '1';
+            buyBtn.innerText = 'Buy It Now';
+          }
+          if (addBtn) {
+            addBtn.disabled = false;
+            addBtn.style.opacity = '1';
+            addBtn.innerText = 'Add To Cart';
+          }
+        } else {
+          const statusText = inv.restock_planned ? 'RESTOCKING' : 'SOLD OUT';
+          if (buyBtn) {
+            buyBtn.disabled = true;
+            buyBtn.style.opacity = '0.5';
+            buyBtn.innerText = statusText;
+          }
+          if (addBtn) {
+            addBtn.disabled = true;
+            addBtn.style.opacity = '0.5';
+            addBtn.innerText = statusText;
+          }
+        }
       }
 
-      saveCache(); renderInventory();
-
-    }
-
-    function renderKPIs() {
-
-      const active = ordersData.filter(o =&gt; !INACTIVE_STATUSES.includes(o.status));
-
-      let totalSales = 0, totalCost = 0;
-
-      active.forEach(o =&gt; {
-
-        totalSales += Number(o.final_price) || 0;
-
-        totalCost += Number(o.original_cost) || 0;
-
-      });
-
-      document.getElementById(&#39;kpiOrders&#39;).textContent = active.length;
-
-      document.getElementById(&#39;kpiSales&#39;).textContent = fmtMoney(totalSales);
-
-      document.getElementById(&#39;kpiCost&#39;).textContent = fmtMoney(totalCost);
-
-      document.getElementById(&#39;kpiProfit&#39;).textContent = fmtMoney(totalSales - totalCost);
-
-    }
-
-    function renderOrders() {
-
-      renderKPIs();
-
-      const body = document.getElementById(&#39;ordersBody&#39;);
-
-      const empty = document.getElementById(&#39;ordersEmpty&#39;);
-
-      const q = (document.getElementById(&#39;orderSearch&#39;).value || &#39;&#39;).trim().toLowerCase();
-
-      const filter = document.getElementById(&#39;statusFilter&#39;).value;
-
-      const filtered = ordersData.filter(o =&gt; {
-
-        if (filter !== &#39;ALL&#39; &amp;&amp; o.status !== filter) return false;
-
-        if (!q) return true;
-
-        return `${o.id} ${o.customer_name || &#39;&#39;} ${o.phone || &#39;&#39;} ${o.alt_phone || &#39;&#39;} ${o.items_details || &#39;&#39;}`.toLowerCase().includes(q);
-
-      });
-
-      if (!filtered.length) { body.innerHTML = &#39;&#39;; empty.style.display = &#39;block&#39;; return; }
-
-      empty.style.display = &#39;none&#39;;
-
-      body.innerHTML = filtered.map(o =&gt; {
-
-        const cost = Number(o.original_cost) || 0;
-
-        const price = Number(o.final_price) || 0;
-
-        const profit = price - cost;
-
-        const profitClass = profit &gt; 0 ? &#39;profit-pos&#39; : profit &lt; 0 ? &#39;profit-neg&#39; : &#39;profit-zero&#39;;
-
-        const stClass = INACTIVE_STATUSES.includes(o.status) ? &#39;st-cancel&#39; : o.status === &#39;تم التسليم&#39; ? &#39;st-done&#39; : &#39;st-active&#39;;
-
-        const statusOptions = STATUS_LIST.map(s =&gt; `&lt;option value=&quot;${s}&quot; ${o.status === s ? &#39;selected&#39; : &#39;&#39;}&gt;${t(STATUS_LABEL_KEY[s])}&lt;/option&gt;`).join(&#39;&#39;);
-
-        return `
-
-          &lt;tr&gt;
-
-            &lt;td&gt;&lt;strong&gt;#${o.id}&lt;/strong&gt;&lt;/td&gt;
-
-            &lt;td&gt;
-
-              &lt;div style=&quot;font-weight:700;&quot;&gt;${escapeHtml(o.customer_name || &#39;-&#39;)}&lt;/div&gt;
-
-              &lt;div class=&quot;muted&quot;&gt;${escapeHtml(o.phone || &#39;&#39;)}${o.alt_phone ? &#39; / &#39; + escapeHtml(o.alt_phone) : &#39;&#39;}&lt;/div&gt;
-
-              ${o.address ? `&lt;div class=&quot;muted&quot; style=&quot;max-width:190px;&quot;&gt;${escapeHtml(o.address)}&lt;/div&gt;` : &#39;&#39;}
-
-            &lt;/td&gt;
-
-            &lt;td&gt;&lt;div class=&quot;items-text&quot;&gt;${escapeHtml(o.items_details || &#39;-&#39;)}&lt;/div&gt;&lt;/td&gt;
-
-            &lt;td&gt;&lt;input type=&quot;number&quot; class=&quot;num-input&quot; id=&quot;cost-${o.id}&quot; value=&quot;${cost}&quot; min=&quot;0&quot; step=&quot;1&quot; /&gt;&lt;/td&gt;
-
-            &lt;td&gt;&lt;input type=&quot;number&quot; class=&quot;num-input&quot; id=&quot;price-${o.id}&quot; value=&quot;${price}&quot; min=&quot;0&quot; step=&quot;1&quot; /&gt;&lt;/td&gt;
-
-            &lt;td&gt;&lt;span class=&quot;${profitClass}&quot;&gt;${fmtMoney(profit)}&lt;/span&gt;&lt;/td&gt;
-
-            &lt;td&gt;&lt;select class=&quot;status-select ${stClass}&quot; onchange=&quot;changeOrderStatus(${o.id}, this.value)&quot;&gt;${statusOptions}&lt;/select&gt;&lt;/td&gt;
-
-            &lt;td&gt;
-
-              &lt;div style=&quot;display:flex; gap:6px; flex-wrap:wrap;&quot;&gt;
-
-                &lt;button class=&quot;btn btn-sm btn-primary&quot; onclick=&quot;saveOrderNumbers(${o.id})&quot;&gt;${t(&#39;save&#39;)}&lt;/button&gt;
-
-                &lt;button class=&quot;btn btn-sm btn-danger&quot; onclick=&quot;deleteOrder(${o.id})&quot;&gt;${t(&#39;del&#39;)}&lt;/button&gt;
-
-              &lt;/div&gt;
-
-            &lt;/td&gt;
-
-          &lt;/tr&gt;
-
-        `;
-
-      }).join(&#39;&#39;);
-
-    }
-
-    function renderInventory() {
-
-      const grid = document.getElementById(&#39;inventoryGrid&#39;);
-
-      const empty = document.getElementById(&#39;inventoryEmpty&#39;);
-
-      if (!inventoryData.length) { grid.innerHTML = &#39;&#39;; empty.style.display = &#39;block&#39;; return; }
-
-      empty.style.display = &#39;none&#39;;
-
-      grid.innerHTML = inventoryData.map(item =&gt; {
-
-        const m = Number(item.size_m) || 0, l = Number(item.size_l) || 0, xl = Number(item.size_xl) || 0, xxl = Number(item.size_xxl) || 0;
-
-        const total = m + l + xl + xxl;
-
-        const isHidden = item.is_visible === false;
-
-        const badgeClass = total &gt; 0 ? &#39;badge-ok&#39; : item.restock_planned ? &#39;badge-restock&#39; : &#39;badge-sold&#39;;
-
-        const badgeText = total &gt; 0 ? `${t(&#39;inStock&#39;)} (${total})` : item.restock_planned ? t(&#39;restocking&#39;) : t(&#39;soldOut&#39;);
-
-        return `
-
-          &lt;div class=&quot;inv-card ${isHidden ? &#39;is-hidden&#39; : &#39;&#39;}&quot;&gt;
-
-            &lt;div class=&quot;inv-head&quot;&gt;
-
-              &lt;div&gt;
-
-                &lt;div class=&quot;inv-title&quot;&gt;${escapeHtml(item.product_name || item.name || &#39;Product #&#39; + item.product_id)}&lt;/div&gt;
-
-                &lt;div class=&quot;muted&quot;&gt;ID: ${item.product_id}&lt;/div&gt;
-
-              &lt;/div&gt;
-
-              &lt;div class=&quot;inv-badges&quot;&gt;
-
-                &lt;span class=&quot;badge ${badgeClass}&quot;&gt;${badgeText}&lt;/span&gt;
-
-                ${isHidden ? `&lt;span class=&quot;badge badge-hidden&quot;&gt;${t(&#39;hiddenBadge&#39;)}&lt;/span&gt;` : &#39;&#39;}
-
-              &lt;/div&gt;
-
-            &lt;/div&gt;
-
-            &lt;div class=&quot;sizes-row&quot;&gt;
-
-              &lt;div class=&quot;size-box&quot;&gt;&lt;label&gt;M&lt;/label&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; id=&quot;inv-${item.product_id}-m&quot; value=&quot;${m}&quot; /&gt;&lt;/div&gt;
-
-              &lt;div class=&quot;size-box&quot;&gt;&lt;label&gt;L&lt;/label&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; id=&quot;inv-${item.product_id}-l&quot; value=&quot;${l}&quot; /&gt;&lt;/div&gt;
-
-              &lt;div class=&quot;size-box&quot;&gt;&lt;label&gt;XL&lt;/label&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; id=&quot;inv-${item.product_id}-xl&quot; value=&quot;${xl}&quot; /&gt;&lt;/div&gt;
-
-              &lt;div class=&quot;size-box&quot;&gt;&lt;label&gt;XXL&lt;/label&gt;&lt;input type=&quot;number&quot; min=&quot;0&quot; id=&quot;inv-${item.product_id}-xxl&quot; value=&quot;${xxl}&quot; /&gt;&lt;/div&gt;
-
-            &lt;/div&gt;
-
-            &lt;div class=&quot;inv-footer&quot;&gt;
-
-              &lt;label class=&quot;toggle-label&quot;&gt;
-
-                &lt;input type=&quot;checkbox&quot; id=&quot;inv-${item.product_id}-restock&quot; ${item.restock_planned ? &#39;checked&#39; : &#39;&#39;} /&gt;
-
-                &lt;span&gt;${t(&#39;restockPlan&#39;)}&lt;/span&gt;
-
-              &lt;/label&gt;
-
-              &lt;div style=&quot;display:flex; gap:6px;&quot;&gt;
-
-                &lt;button class=&quot;btn btn-sm ${isHidden ? &#39;btn-success&#39; : &#39;btn-danger&#39;}&quot; onclick=&quot;toggleProductVisibility(${item.product_id}, ${isHidden ? &#39;false&#39; : &#39;true&#39;})&quot;&gt;
-
-                  ${isHidden ? t(&#39;showSite&#39;) : t(&#39;hideSite&#39;)}
-
-                &lt;/button&gt;
-
-                &lt;button class=&quot;btn btn-sm btn-primary&quot; onclick=&quot;saveInventoryItem(${item.product_id})&quot;&gt;${t(&#39;save&#39;)}&lt;/button&gt;
-
-              &lt;/div&gt;
-
-            &lt;/div&gt;
-
-          &lt;/div&gt;
-
-        `;
-
-      }).join(&#39;&#39;);
-
-    }
-
-    async function toggleProductVisibility(pid, currentVisible) {
-
-      if (!navigator.onLine) return showToast(t(&#39;offlineErr&#39;));
-
-      const newVal = !currentVisible;
-
-      const { error } = await sb.from(&#39;inventory&#39;).update({ is_visible: newVal, updated_at: new Date().toISOString() }).eq(&#39;product_id&#39;, pid);
-
-      if (error) return showToast(error.message);
-
-      const item = inventoryData.find(i =&gt; i.product_id === pid);
-
-      if (item) item.is_visible = newVal;
-
-      saveCache(); renderInventory();
-
-      showToast(newVal ? t(&#39;shownToast&#39;) : t(&#39;hiddenToast&#39;));
-
-    }
-
-    async function saveOrderNumbers(id) {
-
-      if (!navigator.onLine) return showToast(t(&#39;offlineErr&#39;));
-
-      const cost = Number(document.getElementById(`cost-${id}`).value) || 0;
-
-      const price = Number(document.getElementById(`price-${id}`).value) || 0;
-
-      const { error } = await sb.from(&#39;orders&#39;).update({ original_cost: cost, final_price: price }).eq(&#39;id&#39;, id);
-
-      if (error) return showToast(error.message);
-
-      const ord = ordersData.find(o =&gt; o.id === id);
-
-      if (ord) { ord.original_cost = cost; ord.final_price = price; }
-
-      saveCache(); renderOrders(); showToast(t(&#39;savedOk&#39;));
-
-    }
-
-    async function changeOrderStatus(id, newStatus) {
-
-      if (!navigator.onLine) { renderOrders(); return showToast(t(&#39;offlineErr&#39;)); }
-
-      const ord = ordersData.find(o =&gt; o.id === id);
-
-      if (!ord || ord.status === newStatus) return;
-
-      const oldStatus = ord.status;
-
-      const { error } = await sb.from(&#39;orders&#39;).update({ status: newStatus }).eq(&#39;id&#39;, id);
-
-      if (error) { renderOrders(); return showToast(error.message); }
-
-      const wasInactive = INACTIVE_STATUSES.includes(oldStatus);
-
-      const nowInactive = INACTIVE_STATUSES.includes(newStatus);
-
-      if (!wasInactive &amp;&amp; nowInactive) await adjustInventoryFromDetails(ord.items_details, +1);
-
-      else if (wasInactive &amp;&amp; !nowInactive) await adjustInventoryFromDetails(ord.items_details, -1);
-
-      ord.status = newStatus; saveCache(); renderOrders(); showToast(t(&#39;savedOk&#39;));
-
-    }
-
-    async function deleteOrder(id) {
-
-      if (!navigator.onLine) return showToast(t(&#39;offlineErr&#39;));
-
-      if (!confirm(t(&#39;confirmDelete&#39;))) return;
-
-      const ord = ordersData.find(o =&gt; o.id === id);
-
-      const { error } = await sb.from(&#39;orders&#39;).delete().eq(&#39;id&#39;, id);
-
-      if (error) return showToast(error.message);
-
-      if (ord &amp;&amp; !INACTIVE_STATUSES.includes(ord.status)) await adjustInventoryFromDetails(ord.items_details, +1);
-
-      ordersData = ordersData.filter(o =&gt; o.id !== id);
-
-      saveCache(); renderOrders(); showToast(t(&#39;deletedOk&#39;));
-
-    }
-
-    async function saveInventoryItem(pid) {
-
-      if (!navigator.onLine) return showToast(t(&#39;offlineErr&#39;));
-
-      const m = Math.max(0, Number(document.getElementById(`inv-${pid}-m`).value) || 0);
-
-      const l = Math.max(0, Number(document.getElementById(`inv-${pid}-l`).value) || 0);
-
-      const xl = Math.max(0, Number(document.getElementById(`inv-${pid}-xl`).value) || 0);
-
-      const xxl = Math.max(0, Number(document.getElementById(`inv-${pid}-xxl`).value) || 0);
-
-      const restock = document.getElementById(`inv-${pid}-restock`).checked;
-
-      const { error } = await sb.from(&#39;inventory&#39;).update({
-
-        size_m: m, size_l: l, size_xl: xl, size_xxl: xxl, restock_planned: restock, updated_at: new Date().toISOString()
-
-      }).eq(&#39;product_id&#39;, pid);
-
-      if (error) return showToast(error.message);
-
-      const item = inventoryData.find(i =&gt; i.product_id === pid);
-
-      if (item) { item.size_m = m; item.size_l = l; item.size_xl = xl; item.size_xxl = xxl; item.restock_planned = restock; }
-
-      saveCache(); renderInventory(); showToast(t(&#39;savedOk&#39;));
-
-    }
-
-    function escapeHtml(str) {
-
-      return String(str).replace(/&amp;/g,&#39;&amp;amp;&#39;).replace(/&lt;/g,&#39;&amp;lt;&#39;).replace(/&gt;/g,&#39;&amp;gt;&#39;).replace(/&quot;/g,&#39;&amp;quot;&#39;);
-
-    }
-
-    async function boot() {
-
-      applyTheme(localStorage.getItem(CACHE_KEYS.theme) || &#39;dark&#39;);
-
-      applyLanguage(currentLang);
-
-      if (localStorage.getItem(CACHE_KEYS.pinHash)) { openPinScreen(&#39;verify&#39;); return; }
-
-      if (!navigator.onLine) { document.getElementById(&#39;loginScreen&#39;).style.display = &#39;flex&#39;; return; }
-
-      const { data: { session } } = await sb.auth.getSession();
-
-      if (session) openPinScreen(&#39;setup&#39;);
-
-      else document.getElementById(&#39;loginScreen&#39;).style.display = &#39;flex&#39;;
-
-    }
-
-    document.querySelectorAll(&#39;#nmKeypad .nm-key[data-digit]&#39;).forEach(btn =&gt; {
-
-      btn.addEventListener(&#39;click&#39;, () =&gt; pressDigit(btn.dataset.digit));
-
-    });
-
-    document.getElementById(&#39;nmBackBtn&#39;).addEventListener(&#39;click&#39;, backspacePin);
-
-    document.getElementById(&#39;nmClearBtn&#39;).addEventListener(&#39;click&#39;, clearPin);
-
-    window.addEventListener(&#39;keydown&#39;, (e) =&gt; {
-
-      if (document.getElementById(&#39;pinScreen&#39;).style.display !== &#39;flex&#39;) return;
-
-      if (/^[0-9]$/.test(e.key)) pressDigit(e.key);
-
-      else if (e.key === &#39;Backspace&#39;) backspacePin();
-
-      else if (e.key === &#39;Escape&#39;) clearPin();
-
-    });
-
-    [&#39;pinThemeBtn&#39;, &#39;loginThemeBtn&#39;, &#39;appThemeBtn&#39;].forEach(id =&gt; {
-
-      document.getElementById(id).addEventListener(&#39;click&#39;, toggleTheme);
-
-    });
-
-    document.getElementById(&#39;useEmailLoginBtn&#39;).addEventListener(&#39;click&#39;, () =&gt; {
-
-      document.getElementById(&#39;pinScreen&#39;).style.display = &#39;none&#39;;
-
-      document.getElementById(&#39;loginScreen&#39;).style.display = &#39;flex&#39;;
-
-      document.getElementById(&#39;backToPinBtn&#39;).style.display = localStorage.getItem(CACHE_KEYS.pinHash) ? &#39;inline-flex&#39; : &#39;none&#39;;
-
-    });
-
-    document.getElementById(&#39;backToPinBtn&#39;).addEventListener(&#39;click&#39;, () =&gt; openPinScreen(&#39;verify&#39;));
-
-    document.getElementById(&#39;loginForm&#39;).addEventListener(&#39;submit&#39;, async (e) =&gt; {
-
-      e.preventDefault();
-
-      const errEl = document.getElementById(&#39;loginError&#39;); errEl.textContent = &#39;&#39;;
-
-      const email = document.getElementById(&#39;loginEmail&#39;).value.trim();
-
-      const password = document.getElementById(&#39;loginPassword&#39;).value;
-
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-
-      if (error) { errEl.textContent = error.message; return; }
-
-      openPinScreen(&#39;setup&#39;);
-
-    });
-
-    document.getElementById(&#39;logoutBtn&#39;).addEventListener(&#39;click&#39;, async () =&gt; {
-
-      await sb.auth.signOut();
-
-      document.getElementById(&#39;appScreen&#39;).style.display = &#39;none&#39;;
-
-      document.getElementById(&#39;pinScreen&#39;).style.display = &#39;none&#39;;
-
-      document.getElementById(&#39;loginScreen&#39;).style.display = &#39;flex&#39;;
-
-      document.getElementById(&#39;backToPinBtn&#39;).style.display = localStorage.getItem(CACHE_KEYS.pinHash) ? &#39;inline-flex&#39; : &#39;none&#39;;
-
-    });
-
-    document.getElementById(&#39;lockBtn&#39;).addEventListener(&#39;click&#39;, () =&gt; openPinScreen(localStorage.getItem(CACHE_KEYS.pinHash) ? &#39;verify&#39; : &#39;setup&#39;));
-
-    document.getElementById(&#39;changePinBtn&#39;).addEventListener(&#39;click&#39;, () =&gt; openPinScreen(&#39;setup&#39;));
-
-    document.getElementById(&#39;refreshBtn&#39;).addEventListener(&#39;click&#39;, loadAllData);
-
-    [&#39;langBtn&#39;, &#39;loginLangBtn&#39;, &#39;pinLangBtn&#39;].forEach(id =&gt; {
-
-      document.getElementById(id).addEventListener(&#39;click&#39;, () =&gt; applyLanguage(currentLang === &#39;en&#39; ? &#39;ar&#39; : &#39;en&#39;));
-
-    });
-
-    document.getElementById(&#39;orderSearch&#39;).addEventListener(&#39;input&#39;, renderOrders);
-
-    document.getElementById(&#39;statusFilter&#39;).addEventListener(&#39;change&#39;, renderOrders);
-
-    document.querySelectorAll(&#39;.tab-btn&#39;).forEach(btn =&gt; {
-
-      btn.addEventListener(&#39;click&#39;, () =&gt; {
-
-        document.querySelectorAll(&#39;.tab-btn&#39;).forEach(b =&gt; b.classList.remove(&#39;active&#39;));
-
-        btn.classList.add(&#39;active&#39;);
-
-        const tab = btn.dataset.tab;
-
-        document.getElementById(&#39;tab-orders&#39;).style.display = tab === &#39;orders&#39; ? &#39;block&#39; : &#39;none&#39;;
-
-        document.getElementById(&#39;tab-inventory&#39;).style.display = tab === &#39;inventory&#39; ? &#39;block&#39; : &#39;none&#39;;
-
-      });
-
-    });
-
-    window.addEventListener(&#39;online&#39;, () =&gt; { updateOnlineBadge(); if (document.getElementById(&#39;appScreen&#39;).style.display === &#39;block&#39;) loadAllData(); });
-
-    window.addEventListener(&#39;offline&#39;, updateOnlineBadge);
-
-    if (&#39;serviceWorker&#39; in navigator) {
-
-      window.addEventListener(&#39;load&#39;, () =&gt; { navigator.serviceWorker.register(&#39;./sw.js&#39;).catch(() =&gt; {}); });
-
-    }
-
-    // ========== ADD PRODUCT (UPLOAD TO SUPABASE STORAGE) ==========
-
-    async function uploadProductImage(file, prefix) {
-
-      if (!file) return null;
-
-      const ext = (file.name.split(&#39;.&#39;).pop() || &#39;jpg&#39;).toLowerCase();
-
-      const path = `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
-
-      const { error } = await sb.storage.from(&#39;products&#39;).upload(path, file, { upsert: true });
-
-      if (error) throw error;
-
-      const { data } = sb.storage.from(&#39;products&#39;).getPublicUrl(path);
-
-      return data.publicUrl;
-
-    }
-
-
-
-    document.getElementById('openAddProdBtn').addEventListener('click', () => {
-
-      document.getElementById('addProdModal').style.display = 'flex';
-
-    });
-
-    document.getElementById('closeAddProdBtn').addEventListener('click', () => {
-
-      document.getElementById('addProdModal').style.display = 'none';
-
-    });
-
-    document.getElementById('addProdForm').addEventListener('submit', async (e) => {
-
-      e.preventDefault();
-
-      if (!navigator.onLine) return showToast(t('offlineErr'));
-
-      const btn = document.getElementById('submitAddProdBtn');
-
-      const oldTxt = btn.textContent;
-
-      btn.disabled = true;
-
-      btn.textContent = 'Uploading...';
-
-      try {
-
-        const name = document.getElementById('npName').value.trim();
-
-        const price = Number(document.getElementById('npPrice').value) || 0;
-
-        const oldPrice = Number(document.getElementById('npOldPrice').value) || 0;
-
-        const category = document.getElementById('npCategory').value;
-
-        const m = Math.max(0, Number(document.getElementById('npM').value) || 0);
-
-        const l = Math.max(0, Number(document.getElementById('npL').value) || 0);
-
-        const xl = Math.max(0, Number(document.getElementById('npXL').value) || 0);
-
-        const xxl = Math.max(0, Number(document.getElementById('npXXL').value) || 0);
-
-        const fFront = document.getElementById('npImgFront').files[0];
-
-        const fBack = document.getElementById('npImgBack').files[0];
-
-
-
-        const frontUrl = await uploadProductImage(fFront, 'front');
-
-        const backUrl = fBack ? await uploadProductImage(fBack, 'back') : frontUrl;
-
-
-
-        const maxId = inventoryData.reduce((mx, i) => Math.max(mx, Number(i.product_id) || 0), 20);
-
-        const newId = maxId + 1;
-
-
-
-        const { error } = await sb.from('inventory').insert([{
-
-          product_id: newId,
-
-          product_name: name,
-
-          size_m: m, size_l: l, size_xl: xl, size_xxl: xxl,
-
-          price: price,
-
-          old_price: oldPrice,
-
-          category: category,
-
-          image_front: frontUrl,
-
-          image_back: backUrl,
-
-          restock_planned: false,
-
-          fabric_info: `${document.getElementById('npFabric').value} — ${document.getElementById('npFit').value}`,
-
-          size_chart_note: document.getElementById('npSizeNote').value.trim() || null,
-
-          is_visible: true,
-
-          is_custom: true
-
-        }]);
-
-        if (error) throw error;
-
-
-
-        document.getElementById('addProdForm').reset();
-
-        document.getElementById('addProdModal').style.display = 'none';
-
-        await loadAllData();
-
-        showToast('Product published to website!');
-
-      } catch (err) {
-
-        alert('Error: ' + (err.message || err));
-
-      } finally {
-
-        btn.disabled = false;
-
-        btn.textContent = oldTxt;
-
+      // تحديث شارات RESTOCKING / SOLD OUT + إخفاء/إظهار المنتج تلقائياً من Supabase
+      async function syncWebsiteBadgesFromInventory() {
+        try {
+          const { data: items, error } = await STORE_DB.from('inventory').select('*');
+          if (error || !items) return;
+
+          window.ANGER_INVENTORY = {};
+          items.forEach(item => { window.ANGER_INVENTORY[item.product_id] = item; });
+
+          document.querySelectorAll('.product-card').forEach(card => {
+            const onclickAttr = card.getAttribute('onclick') || '';
+            const idMatch = onclickAttr.match(/openProductModal\([^,]+,\s*(\d+)/);
+            if (!idMatch) return;
+            const pid = parseInt(idMatch[1], 10);
+            const inv = window.ANGER_INVENTORY[pid];
+            if (!inv) return;
+
+            // ✅ إخفاء المنتج تماماً من الويب سايت لو is_visible = false
+            if (inv.is_visible === false) {
+              card.style.setProperty('display', 'none', 'important');
+            } else {
+              card.style.removeProperty('display');
+            }
+
+            const totalStock = (inv.size_m || 0) + (inv.size_l || 0) + (inv.size_xl || 0) + (inv.size_xxl || 0);
+
+            card.classList.remove('Restock-ing', 'sold-out');
+            card.querySelectorAll('.Restock-ing-badge, .sold-out-badge').forEach(b => b.remove());
+
+            if (totalStock <= 0) {
+              const badge = document.createElement('span');
+              if (inv.restock_planned) {
+                card.classList.add('Restock-ing');
+                badge.className = 'Restock-ing-badge';
+                badge.textContent = 'RESTOCKING';
+              } else {
+                card.classList.add('sold-out');
+                badge.className = 'sold-out-badge';
+                badge.textContent = 'SOLD OUT';
+              }
+              card.insertBefore(badge, card.firstChild);
+            }
+          });
+
+          // ✅ عرض المنتجات الجديدة المضافة من لوحة التحكم (is_custom = true)
+          items.forEach(inv => {
+            if (!inv.is_custom) return;
+            const existing = document.querySelector(`.product-card[data-custom-id="${inv.product_id}"]`);
+            if (inv.is_visible === false) {
+              if (existing) existing.style.setProperty('display', 'none', 'important');
+              return;
+            }
+            if (existing) {
+              existing.style.removeProperty('display');
+              return;
+            }
+            const grids = document.querySelectorAll('.collection-section .products-grid');
+            let targetGrid = grids[0]; // hoodie default
+            if (inv.category === 'pants' && grids[1]) targetGrid = grids[1];
+            else if (inv.category === 'compression' && grids[2]) targetGrid = grids[2];
+            if (!targetGrid) return;
+
+            const safeName = String(inv.product_name || 'Product').replace(/'/g, "\'");
+            const front = inv.image_front || '';
+            const back = inv.image_back || front;
+            const price = Number(inv.price) || 0;
+            const oldPrice = Number(inv.old_price) || 0;
+            const totalStock = (Number(inv.size_m)||0) + (Number(inv.size_l)||0) + (Number(inv.size_xl)||0) + (Number(inv.size_xxl)||0);
+
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.setAttribute('data-custom-id', inv.product_id);
+            card.setAttribute('onclick', `openProductModal(event, ${inv.product_id}, '${safeName}', ${price}, '${front}', '${back}')`);
+
+            let badgeHtml = '';
+            if (totalStock <= 0) {
+              if (inv.restock_planned) {
+                card.classList.add('Restock-ing');
+                badgeHtml = '<span class="Restock-ing-badge">RESTOCKING</span>';
+              } else {
+                card.classList.add('sold-out');
+                badgeHtml = '<span class="sold-out-badge">SOLD OUT</span>';
+              }
+            }
+
+            card.innerHTML = `${badgeHtml}
+              <div class="product-img-box">
+                <img src="${front}" alt="${inv.product_name || ''}" class="img-front">
+                <img src="${back}" alt="${inv.product_name || ''}" class="img-back">
+              </div>
+              <div class="product-details">
+                <div class="product-card-title">${inv.product_name || ''}</div>
+                <div class="product-price">EGP ${price}${oldPrice > price ? ` <span>EGP ${oldPrice}</span>` : ''}</div>
+              </div>`;
+            card.addEventListener('click', () => {
+              window.CURRENT_OPEN_PID = inv.product_id;
+              setTimeout(() => {
+                applySizeLocksForProduct(window.CURRENT_OPEN_PID);
+                const oldBox = document.getElementById('customProdMetaBox');
+                if (oldBox) oldBox.remove();
+                if (inv.fabric_info || inv.size_chart_note) {
+                  const box = document.createElement('div');
+                  box.id = 'customProdMetaBox';
+                  box.style.cssText = 'margin:10px 0;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);font-size:12px;line-height:1.6;';
+                  box.innerHTML = (inv.fabric_info ? `<div><strong>Fabric:</strong> ${inv.fabric_info}</div>` : '') +
+                                  (inv.size_chart_note ? `<div><strong>Size Guide:</strong> ${inv.size_chart_note}</div>` : '');
+                  const sg = document.querySelector('.size-guide-container');
+                  if (sg && sg.parentNode) sg.parentNode.insertBefore(box, sg);
+                }
+              }, 60);
+            }, true);
+            targetGrid.appendChild(card);
+          });
+
+          if (window.CURRENT_OPEN_PID) {
+            applySizeLocksForProduct(window.CURRENT_OPEN_PID);
+          }
+        } catch (err) {
+          console.error('Inventory sync error:', err);
+        }
       }
 
-    });
+      // خصم القطع المطلوبة بالمقاسات تلقائياً من جدول inventory
+      async function deductOrderedStock(detailsText) {
+        if (!detailsText) return;
+        const knownIds = [
+          { id: 5, name: 'zip-upBoxy Fit' },
+          { id: 19, name: 'Round Box Fit' },
+          { id: 6, name: 'Boxy Fit Hoodie' },
+          { id: 11, name: 'Balloon Fit Pants' },
+          { id: 1, name: 'Anger COMPRESSION DROP 01' },
+          { id: 2, name: 'Anger COMPRESSION DROP 02' },
+          { id: 3, name: 'BAT MAN COMPRESSION DROP 03' },
+          { id: 4, name: 'BAT MAN COMPRESSION DROP 04' },
+          { id: 7, name: 'Anger suit' }
+        ];
 
+        const lines = detailsText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const matchedProd = knownIds.find(p => line.toLowerCase().includes(p.name.toLowerCase()));
+          if (!matchedProd) continue;
 
+          const combined = line + ' ' + (lines[i + 1] || '');
+          const sizeMatch = combined.match(/المقاس\s*[:\-]?\s*(XXL|XL|L|M)\b/i) || combined.match(/\b(XXL|XL|L|M)\b/i);
+          const qtyMatch = combined.match(/(?:x|×|qty[:\s]*)\s*(\d+)/i);
+          const size = sizeMatch ? sizeMatch[1].toUpperCase() : 'M';
+          const qty = qtyMatch ? (parseInt(qtyMatch[1], 10) || 1) : 1;
 
-    boot();
+          const { error } = await STORE_DB.rpc('decrement_stock', { p_id: matchedProd.id, p_size: size, p_qty: qty });
+          if (error) {
+            console.error('Stock decrement error:', error);
+            alert('خطأ في خصم المخزون: ' + error.message);
+          }
+        }
+      }
 
-  &lt;/script&gt;
+      document.addEventListener('DOMContentLoaded', () => {
+        syncWebsiteBadgesFromInventory();
 
-&lt;/body&gt;
+        document.querySelectorAll('.product-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const onclickAttr = card.getAttribute('onclick') || '';
+            const idMatch = onclickAttr.match(/openProductModal\([^,]+,\s*(\d+)/);
+            if (!idMatch) return;
+            window.CURRENT_OPEN_PID = parseInt(idMatch[1], 10);
+            setTimeout(() => applySizeLocksForProduct(window.CURRENT_OPEN_PID), 50);
+          }, true);
+        });
 
-&lt;/html&gt;
+        const orderForm = document.getElementById('orderForm');
+        if (!orderForm) return;
+
+        let isSubmittingToDb = false;
+
+        orderForm.addEventListener('submit', async function(e) {
+          if (orderForm.dataset.allowNativeSubmit === 'true') {
+            orderForm.dataset.allowNativeSubmit = 'false';
+            return;
+          }
+
+          if (isSubmittingToDb) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return;
+          }
+
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          isSubmittingToDb = true;
+
+          const submitBtn = orderForm.querySelector('.submit-order-btn');
+          const oldText = submitBtn ? submitBtn.innerText : 'Submit Order';
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Sending Order...';
+          }
+
+          try {
+            const customerName = document.getElementById('clientName')?.value || 'بدون اسم';
+            const phone1 = document.getElementById('clientPhone1')?.value || '';
+            const phone2 = document.getElementById('clientPhone2')?.value || '';
+            const address = document.getElementById('clientAddress')?.value || '';
+
+            const cartTotalText = document.getElementById('cartTotal')?.innerText || '';
+            const cartMatch = cartTotalText.match(/\d+(?:\.\d+)?/);
+            const rawTotal = document.getElementById('finalTotalDisplay')?.value || '0';
+            const firstMatch = rawTotal.match(/\d+(?:\.\d+)?/);
+            const websitePrice = cartMatch
+              ? parseFloat(cartMatch[0])
+              : (firstMatch ? parseFloat(firstMatch[0]) : 0);
+
+            const finalDisplayEl = document.getElementById('finalTotalDisplay');
+            if (finalDisplayEl) {
+              finalDisplayEl.value = `${websitePrice} EGP`;
+            }
+
+            const hiddenDetails = document.getElementById('orderedProductsDetails')?.value?.trim();
+            const cartText = document.getElementById('cartItems')?.innerText?.trim();
+            const itemsDetails = hiddenDetails || cartText || 'راجع تفاصيل السلة';
+
+            const { error } = await STORE_DB.from('orders').insert([{
+              customer_name: customerName,
+              phone: phone1,
+              alt_phone: phone2,
+              address: address,
+              items_details: itemsDetails,
+              original_cost: 0,
+              website_price: websitePrice,
+              final_price: websitePrice
+            }]);
+
+            if (error) {
+              console.error('Supabase Insert Error:', error);
+              alert('خطأ في تسجيل الطلب: ' + error.message);
+            } else {
+              await deductOrderedStock(itemsDetails);
+              await syncWebsiteBadgesFromInventory();
+            }
+          } catch (err) {
+            console.error('DB Sync Error:', err);
+          } finally {
+            isSubmittingToDb = false;
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerText = oldText;
+            }
+          }
+
+          if (typeof window.sendOrder === 'function') {
+            window.sendOrder(e);
+          } else {
+            orderForm.dataset.allowNativeSubmit = 'true';
+            orderForm.submit();
+          }
+        }, true);
+      });
+    </script>
+</body>
+</html>
 
