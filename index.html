@@ -610,10 +610,48 @@
         </div>
       </section>
       <section id="tab-inventory" class="fade-up" style="display:none;">
+        <div class="toolbar" style="justify-content:flex-end;">
+          <button class="btn btn-primary" id="openAddProdBtn" data-i18n="addProduct">+ Add Product</button>
+        </div>
         <div class="inv-grid" id="inventoryGrid"></div>
         <div class="empty-state" id="inventoryEmpty" style="display:none;" data-i18n="noInventory">No inventory items found.</div>
       </section>
     </main>
+  </div>
+    <!-- ADD PRODUCT MODAL -->
+  <div id="addProdModal" style="display:none; position:fixed; inset:0; z-index:900; background:rgba(0,0,0,0.72); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:440px; max-height:90vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:var(--shadow);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-size:17px; font-weight:800;" data-i18n="addProductTitle">Add New Product</h3>
+        <button type="button" class="btn btn-sm" id="closeAddProdBtn">✕</button>
+      </div>
+      <form id="addProdForm">
+        <div class="field"><label data-i18n="prodName">Product Name</label><input type="text" id="npName" required placeholder="e.g., Gothic Zip Hoodie" /></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field"><label data-i18n="prodPrice">Price (EGP)</label><input type="number" id="npPrice" required min="0" value="650" /></div>
+          <div class="field"><label data-i18n="prodOldPrice">Old Price (EGP)</label><input type="number" id="npOldPrice" min="0" value="950" /></div>
+        </div>
+        <div class="field">
+          <label data-i18n="prodCategory">Category</label>
+          <select id="npCategory" class="filter-select" style="width:100%;">
+            <option value="hoodie">THE HOODIE DROP</option>
+            <option value="pants">THE PANTS DROP</option>
+            <option value="compression">THE COMPRESSION DROP</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px;">
+          <div class="size-box"><label>M</label><input type="number" id="npM" min="0" value="5" /></div>
+          <div class="size-box"><label>L</label><input type="number" id="npL" min="0" value="5" /></div>
+          <div class="size-box"><label>XL</label><input type="number" id="npXL" min="0" value="5" /></div>
+          <div class="size-box"><label>XXL</label><input type="number" id="npXXL" min="0" value="5" /></div>
+        </div>
+        <div class="field"><label data-i18n="prodFabric">Fabric / Material Info (optional)</label><input type="text" id="npFabric" placeholder="e.g., Heavyweight Cotton Fleece (ميلتون قطن)" /></div>
+        <div class="field"><label data-i18n="prodSizeNote">Size Chart Note (optional)</label><input type="text" id="npSizeNote" placeholder="e.g., M: 55-68kg | L: 68-80kg | XL: 80-92kg" /></div>
+        <div class="field"><label data-i18n="prodFrontImg">Front Image</label><input type="file" id="npImgFront" accept="image/*" required /></div>
+        <div class="field"><label data-i18n="prodBackImg">Back Image (optional)</label><input type="file" id="npImgBack" accept="image/*" /></div>
+        <button type="submit" class="btn btn-primary btn-full" id="submitAddProdBtn" data-i18n="publishProduct">Publish Product</button>
+      </form>
+    </div>
   </div>
   <div id="toast"></div>
   <script>
@@ -642,7 +680,7 @@
         stNew: 'New', stConfirmed: 'Confirmed', stShipped: 'Shipped', stDelivered: 'Delivered', stCancelled: 'Cancelled', stReturned: 'Returned',
         colCustomer: 'Customer', colItems: 'Items', colCost: 'Cost', colPrice: 'Final Price', colProfit: 'Net Profit', colStatus: 'Status', colActions: 'Actions',
         noOrders: 'No orders found.', noInventory: 'No inventory items found.',
-        save: 'Save', del: 'Delete', restockPlan: 'Restocking soon',
+        save: 'Save', del: 'Delete', restockPlan: 'Restocking soon', addProduct: '+ Add Product', addProductTitle: 'Add New Product', prodName: 'Product Name', prodPrice: 'Price (EGP)', prodOldPrice: 'Old Price (EGP)', prodCategory: 'Category', prodFabric: 'Fabric / Material Info (optional)', prodSizeNote: 'Size Chart Note (optional)', prodFrontImg: 'Front Image', prodBackImg: 'Back Image (optional)', publishProduct: 'Publish Product',
         hideSite: 'Hide', showSite: 'Show', hiddenBadge: 'HIDDEN',
         shownToast: 'Product shown on website', hiddenToast: 'Product hidden from website',
         inStock: 'In Stock', restocking: 'Restocking', soldOut: 'Sold Out',
@@ -669,7 +707,7 @@
         stNew: 'جديد', stConfirmed: 'تم التأكيد', stShipped: 'تم الشحن', stDelivered: 'تم التسليم', stCancelled: 'ملغي', stReturned: 'مرتجع',
         colCustomer: 'العميل', colItems: 'المنتجات', colCost: 'التكلفة', colPrice: 'سعر البيع', colProfit: 'صافي الربح', colStatus: 'الحالة', colActions: 'إجراءات',
         noOrders: 'لا توجد طلبات.', noInventory: 'لا توجد منتجات في المخزون.',
-        save: 'حفظ', del: 'حذف', restockPlan: 'هيتوفر قريباً',
+        save: 'حفظ', del: 'حذف', restockPlan: 'هيتوفر قريباً', addProduct: '+ إضافة منتج', addProductTitle: 'إضافة منتج جديد', prodName: 'اسم المنتج', prodPrice: 'السعر (ج)', prodOldPrice: 'السعر قبل الخصم (ج)', prodCategory: 'القسم', prodFabric: 'نوع الخامة / الوصف (اختياري)', prodSizeNote: 'ملاحظة جدول المقاسات (اختياري)', prodFrontImg: 'صورة أمامية', prodBackImg: 'صورة خلفية (اختياري)', publishProduct: 'نشر المنتج',
         hideSite: 'إخفاء', showSite: 'إظهار', hiddenBadge: 'مخفي',
         shownToast: 'تم إظهار المنتج على الموقع', hiddenToast: 'تم إخفاء المنتج من الموقع',
         inStock: 'متوفر', restocking: 'قريباً', soldOut: 'نفذت الكمية',
@@ -1132,7 +1170,79 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
     }
+    // ========== ADD PRODUCT (UPLOAD TO SUPABASE STORAGE) ==========
+    async function uploadProductImage(file, prefix) {
+      if (!file) return null;
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
+      const { error } = await sb.storage.from('products').upload(path, file, { upsert: true });
+      if (error) throw error;
+      const { data } = sb.storage.from('products').getPublicUrl(path);
+      return data.publicUrl;
+    }
+
+    document.getElementById('openAddProdBtn').addEventListener('click', () => {
+      document.getElementById('addProdModal').style.display = 'flex';
+    });
+    document.getElementById('closeAddProdBtn').addEventListener('click', () => {
+      document.getElementById('addProdModal').style.display = 'none';
+    });
+    document.getElementById('addProdForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!navigator.onLine) return showToast(t('offlineErr'));
+      const btn = document.getElementById('submitAddProdBtn');
+      const oldTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+      try {
+        const name = document.getElementById('npName').value.trim();
+        const price = Number(document.getElementById('npPrice').value) || 0;
+        const oldPrice = Number(document.getElementById('npOldPrice').value) || 0;
+        const category = document.getElementById('npCategory').value;
+        const m = Math.max(0, Number(document.getElementById('npM').value) || 0);
+        const l = Math.max(0, Number(document.getElementById('npL').value) || 0);
+        const xl = Math.max(0, Number(document.getElementById('npXL').value) || 0);
+        const xxl = Math.max(0, Number(document.getElementById('npXXL').value) || 0);
+        const fFront = document.getElementById('npImgFront').files[0];
+        const fBack = document.getElementById('npImgBack').files[0];
+
+        const frontUrl = await uploadProductImage(fFront, 'front');
+        const backUrl = fBack ? await uploadProductImage(fBack, 'back') : frontUrl;
+
+        const maxId = inventoryData.reduce((mx, i) => Math.max(mx, Number(i.product_id) || 0), 20);
+        const newId = maxId + 1;
+
+        const { error } = await sb.from('inventory').insert([{
+          product_id: newId,
+          product_name: name,
+          size_m: m, size_l: l, size_xl: xl, size_xxl: xxl,
+          price: price,
+          old_price: oldPrice,
+          category: category,
+          image_front: frontUrl,
+          image_back: backUrl,
+          restock_planned: false,
+          fabric_info: document.getElementById('npFabric').value.trim() || null,
+          size_chart_note: document.getElementById('npSizeNote').value.trim() || null,
+          is_visible: true,
+          is_custom: true
+        }]);
+        if (error) throw error;
+
+        document.getElementById('addProdForm').reset();
+        document.getElementById('addProdModal').style.display = 'none';
+        await loadAllData();
+        showToast('Product published to website!');
+      } catch (err) {
+        alert('Error: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+      }
+    });
+
     boot();
   </script>
 </body>
 </html>
+
