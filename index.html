@@ -577,6 +577,24 @@
             <div class="kpi-value green" id="kpiProfit">0 EGP</div>
           </div>
         </div>
+        <div class="kpi-grid" style="margin-top:-6px;">
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiVisitsToday">Visits Today</div>
+            <div class="kpi-value blue" id="kpiVisitsToday">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiVisitsTotal">Total Visits</div>
+            <div class="kpi-value" id="kpiVisitsTotal">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiVisitorsUnique">Unique Visitors</div>
+            <div class="kpi-value green" id="kpiVisitorsUnique">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiMembers">Google Members</div>
+            <div class="kpi-value amber" id="kpiMembers">0</div>
+          </div>
+        </div>
         <div class="toolbar">
           <input type="text" id="orderSearch" class="search-box" data-i18n-placeholder="searchOrders" placeholder="Search name, phone, item..." />
           <select id="statusFilter" class="filter-select">
@@ -648,6 +666,7 @@
                   <th data-i18n="promoCodeLabel">Code</th>
                   <th data-i18n="promoDiscountCol">Discount</th>
                   <th data-i18n="promoScopeLabel">Applies To</th>
+                  <th data-i18n="promoUsesCol">Uses</th>
                   <th data-i18n="colStatus">Status</th>
                   <th data-i18n="colActions">Actions</th>
                 </tr>
@@ -743,7 +762,7 @@
         email: 'Email', password: 'Password', signIn: 'Sign In',
         refresh: 'Refresh', logout: 'Logout', lock: 'Lock', changePin: 'PIN',
         backToPin: 'Use PIN', useEmail: 'Use Email & Password',
-        tabOrders: 'Orders & Profit', tabInventory: 'Inventory & Sizes', tabPromos: 'Promo Codes', createPromo: 'Create Promo Code', promoCodeLabel: 'Code', promoTypeLabel: 'Type', promoValueLabel: 'Value', promoScopeLabel: 'Applies To', promoDiscountCol: 'Discount', savePromo: 'Add Code', noPromos: 'No promo codes yet.',
+        tabOrders: 'Orders & Profit', tabInventory: 'Inventory & Sizes', tabPromos: 'Promo Codes', createPromo: 'Create Promo Code', promoCodeLabel: 'Code', promoTypeLabel: 'Type', promoValueLabel: 'Value', promoScopeLabel: 'Applies To', promoDiscountCol: 'Discount', promoUsesCol: 'Uses', kpiVisitsToday: 'Visits Today', kpiVisitsTotal: 'Total Visits', kpiVisitorsUnique: 'Unique Visitors', kpiMembers: 'Google Members', savePromo: 'Add Code', noPromos: 'No promo codes yet.',
         kpiOrders: 'Active Orders', kpiSales: 'Total Sales', kpiCost: 'Total Cost', kpiProfit: 'Net Profit',
         searchOrders: 'Search name, phone, item...', allStatuses: 'All Statuses',
         stNew: 'New', stConfirmed: 'Confirmed', stShipped: 'Shipped', stDelivered: 'Delivered', stCancelled: 'Cancelled', stReturned: 'Returned',
@@ -770,7 +789,7 @@
         email: 'البريد الإلكتروني', password: 'كلمة المرور', signIn: 'تسجيل الدخول',
         refresh: 'تحديث', logout: 'خروج', lock: 'قفل', changePin: 'PIN',
         backToPin: 'دخول بالـ PIN', useEmail: 'الدخول بالإيميل والباسورد',
-        tabOrders: 'الطلبات والأرباح', tabInventory: 'المخزون والمقاسات', tabPromos: 'أكواد الخصم', createPromo: 'إنشاء كود خصم', promoCodeLabel: 'الكود', promoTypeLabel: 'النوع', promoValueLabel: 'القيمة', promoScopeLabel: 'يطبق على', promoDiscountCol: 'الخصم', savePromo: 'إضافة الكود', noPromos: 'لا توجد أكواد خصم بعد.',
+        tabOrders: 'الطلبات والأرباح', tabInventory: 'المخزون والمقاسات', tabPromos: 'أكواد الخصم', createPromo: 'إنشاء كود خصم', promoCodeLabel: 'الكود', promoTypeLabel: 'النوع', promoValueLabel: 'القيمة', promoScopeLabel: 'يطبق على', promoDiscountCol: 'الخصم', promoUsesCol: 'الاستخدام', kpiVisitsToday: 'زوار اليوم', kpiVisitsTotal: 'إجمالي الزيارات', kpiVisitorsUnique: 'زوار فريدين', kpiMembers: 'مسجلين بـ Google', savePromo: 'إضافة الكود', noPromos: 'لا توجد أكواد خصم بعد.',
         kpiOrders: 'الطلبات النشطة', kpiSales: 'إجمالي المبيعات', kpiCost: 'إجمالي التكلفة', kpiProfit: 'صافي الربح',
         searchOrders: 'ابحث بالاسم أو الرقم أو القطعة...', allStatuses: 'كل الحالات',
         stNew: 'جديد', stConfirmed: 'تم التأكيد', stShipped: 'تم الشحن', stDelivered: 'تم التسليم', stCancelled: 'ملغي', stReturned: 'مرتجع',
@@ -856,6 +875,7 @@
       updatePinHeader();
       renderOrders();
       renderInventory();
+      loadAnalytics();
     }
     function updatePinHeader() {
       const titleEl = document.getElementById('nmTitle');
@@ -1339,6 +1359,30 @@
     });
     // ========== PROMO CODES ==========
     let promosData = [];
+    let promoUsesData = [];
+    let currentGiveawayUsers = [];
+    async function loadAnalytics() {
+      if (!navigator.onLine) return;
+      try {
+        const { data: visits } = await sb.from('site_visits').select('visitor_id, created_at');
+        if (visits) {
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const todayCount = visits.filter(v => (v.created_at || '').slice(0, 10) === todayStr).length;
+          const uniqueSet = new Set(visits.map(v => v.visitor_id));
+          const elT = document.getElementById('kpiVisitsToday');
+          const elAll = document.getElementById('kpiVisitsTotal');
+          const elU = document.getElementById('kpiVisitorsUnique');
+          if (elT) elT.textContent = todayCount;
+          if (elAll) elAll.textContent = visits.length;
+          if (elU) elU.textContent = uniqueSet.size;
+        }
+      } catch (e) { console.warn('visits err', e); }
+      try {
+        const { count } = await sb.from('customers').select('*', { count: 'exact', head: true });
+        const elM = document.getElementById('kpiMembers');
+        if (elM && typeof count === 'number') elM.textContent = count;
+      } catch (e) { console.warn('customers err', e); }
+    }
     function populatePromoProductSelect() {
       const sel = document.getElementById('pmProduct');
       if (!sel) return;
@@ -1353,6 +1397,10 @@
       const { data, error } = await sb.from('promo_codes').select('*').order('id', { ascending: false });
       if (error) { console.error(error); return; }
       promosData = data || [];
+      try {
+        const { data: uses } = await sb.from('promo_code_uses').select('*').order('created_at', { ascending: false });
+        promoUsesData = uses || [];
+      } catch (e) { promoUsesData = []; }
       renderPromos();
     }
     function renderPromos() {
@@ -1368,6 +1416,11 @@
             <td><strong style="letter-spacing:1px;">${escapeHtml(p.code)}</strong></td>
             <td><strong>${disc}</strong></td>
             <td>${escapeHtml(prod)}</td>
+            <td>
+              <button class="btn btn-sm" onclick="openPromoUses('${escapeHtml(p.code)}')">
+                👥 ${promoUsesData.filter(u => (u.promo_code || '').toUpperCase() === (p.code || '').toUpperCase()).length}
+              </button>
+            </td>
             <td><span class="badge ${p.is_active ? 'badge-ok' : 'badge-sold'}">${p.is_active ? 'Active' : 'Off'}</span></td>
             <td>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1377,6 +1430,38 @@
             </td>
           </tr>`;
       }).join('');
+    }
+    function openPromoUses(code) {
+      const list = promoUsesData.filter(u => (u.promo_code || '').toUpperCase() === code.toUpperCase());
+      currentGiveawayUsers = list;
+      document.getElementById('promoUsesTitle').textContent = `${code} — ${list.length} ${currentLang === 'ar' ? 'استخدام' : 'Uses'}`;
+      document.getElementById('giveawayWinnerBox').textContent = '';
+      const box = document.getElementById('promoUsesList');
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-state">${currentLang === 'ar' ? 'مفيش حد استخدم الكود ده لسه.' : 'No one has used this code yet.'}</div>`;
+      } else {
+        box.innerHTML = list.map((u, idx) => `
+          <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <strong>${idx + 1}. ${escapeHtml(u.customer_name || 'Guest')}</strong>
+              <div class="muted">${escapeHtml(u.customer_phone || '-')} ${u.customer_email ? '• ' + escapeHtml(u.customer_email) : ''}</div>
+            </div>
+            <div style="text-align:end;">
+              <span class="badge badge-ok">-${Number(u.discount_amount || 0)} ${t('currency')}</span>
+              <div class="muted" style="font-size:11px; margin-top:2px;">${(u.created_at || '').slice(0, 10)}</div>
+            </div>
+          </div>`).join('');
+      }
+      document.getElementById('promoUsesModal').style.display = 'flex';
+    }
+    function pickGiveawayWinner() {
+      const box = document.getElementById('giveawayWinnerBox');
+      if (!currentGiveawayUsers.length) {
+        box.textContent = currentLang === 'ar' ? 'مفيش أسماء للاختيار' : 'No entries';
+        return;
+      }
+      const w = currentGiveawayUsers[Math.floor(Math.random() * currentGiveawayUsers.length)];
+      box.textContent = `🎉 ${w.customer_name || 'Guest'} (${w.customer_phone || ''})`;
     }
     async function togglePromo(id, cur) {
       if (!navigator.onLine) return showToast(t('offlineErr'));
@@ -1436,5 +1521,19 @@
     }
     boot();
   </script>
+  <!-- PROMO USES & GIVEAWAY MODAL -->
+  <div id="promoUsesModal" style="display:none; position:fixed; inset:0; z-index:920; background:rgba(0,0,0,0.72); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:560px; max-height:85vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; box-shadow:var(--shadow);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="promoUsesTitle" style="margin:0; font-size:17px;">Promo Usage</h3>
+        <button class="btn btn-sm" onclick="document.getElementById('promoUsesModal').style.display='none'">✕</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:14px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="pickWinnerBtn" onclick="pickGiveawayWinner()">🎲 Pick Giveaway Winner</button>
+        <span id="giveawayWinnerBox" style="font-size:13px; font-weight:700; color:var(--green);"></span>
+      </div>
+      <div id="promoUsesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
 </body>
 </html>
