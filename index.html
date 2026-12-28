@@ -543,6 +543,7 @@
           <span class="net-badge" id="netBadge"><span class="net-dot"></span><span id="netText">Online</span></span>
         </div>
         <div class="topbar-actions">
+          <button class="btn btn-sm" id="alertsBtn" onclick="enableOrderAlerts()" title="Enable Shopify-style Order Alerts">🔔 Alerts</button>
           <button class="btn btn-sm" id="refreshBtn" data-i18n="refresh">Refresh</button>
           <button class="btn btn-sm" id="changePinBtn" data-i18n="changePin">PIN</button>
           <button class="btn btn-sm" id="lockBtn" data-i18n="lock">Lock</button>
@@ -1389,6 +1390,75 @@
       updateBulkDeleteBtn();
       showToast(currentLang === 'ar' ? 'تم الحذف النهائي بنجاح' : 'Deleted permanently');
     });
+    // ========== SHOPIFY-STYLE NEW ORDER ALERTS ==========
+    let lastKnownOrderId = null;
+    function playShopifyChaChing() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        // Two crisp coin/register chimes like Shopify
+        [
+          { freq: 1318.5, t: 0, dur: 0.16, vol: 0.18 },     // E6
+          { freq: 1975.5, t: 0.11, dur: 0.38, vol: 0.22 },  // B6
+          { freq: 2637.0, t: 0.11, dur: 0.32, vol: 0.09 }   // E7 shimmer
+        ].forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.freq, now + n.t);
+          gain.gain.setValueAtTime(0.001, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(n.vol, now + n.t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.dur);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + n.t); osc.stop(now + n.t + n.dur + 0.02);
+        });
+      } catch (e) {}
+    }
+    function showShopifyOrderBanner(order) {
+      const el = document.getElementById('shopifyOrderAlert');
+      const title = document.getElementById('soTitle');
+      const sub = document.getElementById('soSub');
+      if (!el) return;
+      const name = order.customer_name || 'New Customer';
+      const price = order.final_price ?? order.website_price ?? 0;
+      title.textContent = `New Order #${order.id || ''} — ${price} EGP`;
+      sub.textContent = `${name}${order.phone ? ' • ' + order.phone : ''}`;
+      el.classList.add('show');
+      playShopifyChaChing();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(`🛍️ New Order — ${price} EGP`, {
+            body: `${name} just placed an order on Λ И G E Я`,
+            tag: `anger-order-${order.id || Date.now()}`
+          });
+        } catch (e) {}
+      }
+      setTimeout(() => el.classList.remove('show'), 6500);
+    }
+    async function enableOrderAlerts() {
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      // Test sound + banner right away so user hears & sees it
+      showShopifyOrderBanner({ id: 'TEST', customer_name: 'Shopify-style Alert Ready!', final_price: 700, phone: '' });
+      const btn = document.getElementById('alertsBtn');
+      if (btn) btn.textContent = '🔔 Alerts ON';
+    }
+    function initRealtimeOrderAlerts() {
+      try {
+        sb.channel('anger-orders-live')
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, payload => {
+            if (payload && payload.new) {
+              showShopifyOrderBanner(payload.new);
+              loadAllData();
+            }
+          })
+          .subscribe();
+      } catch (e) { console.warn('Realtime fallback to polling'); }
+    }
+    initRealtimeOrderAlerts();
     // ========== CUSTOMER EMAILS ==========
     let customersData = [];
     async function loadCustomerEmails() {
@@ -1806,6 +1876,29 @@ https://anger-wear.online/`);
         </div>
       </div>
     </div>
+  </div>
+  <!-- SHOPIFY-STYLE NEW ORDER NOTIFICATION BANNER -->
+  <style>
+    #shopifyOrderAlert {
+      position: fixed; top: 18px; right: 18px; z-index: 9999;
+      width: min(340px, calc(100vw - 36px));
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff; border-radius: 16px; padding: 14px 16px;
+      box-shadow: 0 18px 44px rgba(16, 185, 129, 0.42);
+      display: flex; align-items: center; gap: 12px;
+      transform: translateX(130%); opacity: 0;
+      transition: transform 0.35s cubic-bezier(.22,1,.36,1), opacity 0.25s ease;
+      cursor: pointer;
+    }
+    #shopifyOrderAlert.show { transform: translateX(0); opacity: 1; }
+  </style>
+  <div id="shopifyOrderAlert" onclick="this.classList.remove('show')">
+    <div style="width:42px; height:42px; border-radius:12px; background:rgba(255,255,255,0.22); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">🛍️</div>
+    <div style="flex:1; min-width:0;">
+      <div id="soTitle" style="font-weight:800; font-size:14px;">New Order Received!</div>
+      <div id="soSub" style="font-size:12px; opacity:0.95; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Customer — 0 EGP</div>
+    </div>
+    <button type="button" onclick="event.stopPropagation(); document.getElementById('shopifyOrderAlert').classList.remove('show')" style="background:none; border:none; color:#fff; font-size:16px; cursor:pointer; opacity:0.85;">✕</button>
   </div>
 </body>
 </html>
