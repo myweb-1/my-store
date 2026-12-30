@@ -1,4 +1,4 @@
-\<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
@@ -1113,6 +1113,7 @@
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button class="btn btn-sm btn-primary" onclick="saveOrderNumbers(${o.id})">${t('save')}</button>
                 <button class="btn btn-sm btn-success" onclick="sendOrderToWA(${o.id})">WA</button>
+                <button class="btn btn-sm" onclick="openInvoiceModal(${o.id})" title="Print Invoice">🧾</button>
                 <button class="btn btn-sm btn-danger" onclick="deleteOrder(${o.id})">${t('del')}</button>
               </div>
             </td>
@@ -1480,6 +1481,33 @@
       } catch (e) { console.warn('Realtime fallback to polling'); }
     }
     initRealtimeOrderAlerts();
+    // ========== PRINTABLE INVOICE ==========
+    let currentInvoiceTotal = 0;
+    function openInvoiceModal(orderId) {
+      const o = (ordersData || []).find(x => Number(x.id) === Number(orderId));
+      if (!o) return;
+      currentInvoiceTotal = Number(o.final_price ?? o.website_price ?? 0);
+      const d = o.created_at ? new Date(o.created_at) : new Date();
+      const dateStr = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+      document.getElementById('invNumber').textContent = `فاتورة ${o.id}`;
+      document.getElementById('invDate').textContent = dateStr;
+      document.getElementById('invItems').textContent = o.items_details || '-';
+      document.getElementById('invTotalTop').textContent = currentInvoiceTotal.toLocaleString();
+      document.getElementById('invTotalSum').textContent = currentInvoiceTotal.toLocaleString();
+      document.getElementById('invCustName').textContent = o.customer_name || '-';
+      document.getElementById('invCustPhone').textContent = o.phone || '-';
+      document.getElementById('invCustAddr').textContent = o.address || '-';
+      document.getElementById('invPaidInput').value = 0;
+      document.getElementById('invQtyInput').value = 1;
+      recalcInvoice();
+      document.getElementById('invoiceModal').style.display = 'flex';
+    }
+    function recalcInvoice() {
+      const paid = Math.max(0, Number(document.getElementById('invPaidInput')?.value || 0));
+      const rem = Math.max(0, currentInvoiceTotal - paid);
+      document.getElementById('invHeaderRem').textContent = rem.toLocaleString();
+      document.getElementById('invRemSum').textContent = `${rem.toLocaleString()} جنيه`;
+    }
     // ========== CUSTOMER EMAILS ==========
     let customersData = [];
     async function loadCustomerEmails() {
@@ -1921,6 +1949,86 @@ https://anger-wear.online/`);
       <div id="soSub" style="font-size:12px; opacity:0.95; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Customer — 0 EGP</div>
     </div>
     <button type="button" onclick="event.stopPropagation(); document.getElementById('shopifyOrderAlert').classList.remove('show')" style="background:none; border:none; color:#fff; font-size:16px; cursor:pointer; opacity:0.85;">✕</button>
+  </div>
+  <!-- PRINTABLE BURGUNDY INVOICE MODAL -->
+  <style>
+    @media print {
+      body * { visibility: hidden !important; }
+      #invoicePrintArea, #invoicePrintArea * { visibility: visible !important; }
+      #invoicePrintArea {
+        position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 100% !important; max-width: 100% !important;
+        margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+      }
+      .inv-no-print { display: none !important; }
+    }
+  </style>
+  <div id="invoiceModal" style="display:none; position:fixed; inset:0; z-index:960; background:rgba(0,0,0,0.78); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+    <div style="width:100%; max-width:440px;">
+      <div id="invoicePrintArea" dir="rtl" style="background:#fff; color:#111; border-radius:20px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.55); font-family:'Cairo', sans-serif;">
+        <!-- Burgundy Header -->
+        <div style="background:linear-gradient(145deg, #09090b 0%, #1a1a22 100%); color:#fff; padding:26px 22px 28px; border-bottom:3px solid #991b1b; border-bottom-left-radius:26px; border-bottom-right-radius:26px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div style="text-align:right;">
+              <div style="font-size:23px; font-weight:900; letter-spacing:5px;">Λ И G E Я</div>
+              <div style="font-size:12px; opacity:0.85; letter-spacing:1px;" id="invBrandPhone">01275859172 • anger-wear.online</div>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-size:17px; font-weight:800;" id="invNumber">فاتورة #1</div>
+              <div style="font-size:12px; opacity:0.88;" id="invDate">30/12/2026</div>
+            </div>
+          </div>
+          <div style="margin-top:20px; text-align:left;">
+            <div style="font-size:13px; opacity:0.88;">الباقي</div>
+            <div style="font-size:32px; font-weight:900; line-height:1.15;" id="invHeaderRem">0</div>
+          </div>
+        </div>
+        <!-- Body -->
+        <div style="padding:20px 22px 26px;">
+          <!-- Items -->
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding-bottom:14px; border-bottom:1px solid #eee;">
+            <div style="flex:1; font-size:13px; line-height:1.65; color:#333; white-space:pre-line;" id="invItems"></div>
+            <div style="text-align:left; font-weight:800; font-size:15px; white-space:nowrap;" id="invTotalTop">0</div>
+          </div>
+          <!-- Soft Blush Summary Card -->
+          <div style="background:#f4f4f6; border:1px solid #e4e4e7; border-radius:16px; padding:16px 18px; margin:18px 0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:14px;">
+              <span>عدد القطع</span>
+              <input type="number" id="invQtyInput" class="inv-no-print-border" value="1" min="1" oninput="recalcInvoice()" style="width:70px; text-align:left; border:1px dashed #a1a1aa; border-radius:6px; background:transparent; font-weight:800; font-size:14px; color:#111; padding:2px 6px;" />
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:14px;">
+              <span>الإجمالي</span>
+              <strong id="invTotalSum">0</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:14px;">
+              <span>المدفوع</span>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="invPaidInput" value="0" min="0" oninput="recalcInvoice()" style="width:82px; text-align:left; border:1px dashed #a1a1aa; border-radius:6px; background:transparent; font-weight:800; font-size:14px; color:#111; padding:2px 6px;" />
+                <span style="font-size:12px;">جنيه</span>
+              </div>
+            </div>
+            <div style="border-top:2px solid #09090b; padding-top:10px; display:flex; justify-content:space-between; align-items:center; color:#991b1b; font-weight:900; font-size:18px;">
+              <span>الباقي</span>
+              <span id="invRemSum">0 جنيه</span>
+            </div>
+          </div>
+          <!-- Customer Info -->
+          <div style="font-size:14px; line-height:1.9; color:#222;">
+            <div><strong>اسم العميل:</strong> <span id="invCustName">-</span></div>
+            <div><strong>رقم الهاتف:</strong> <span id="invCustPhone" dir="ltr">-</span></div>
+            <div><strong>العنوان:</strong> <span id="invCustAddr">-</span></div>
+          </div>
+          <div style="margin-top:18px; padding-top:12px; border-top:1px dashed #e4e4e7; text-align:center; font-size:11px; color:#71717a; letter-spacing:1.5px; font-weight:700;">
+            THANK YOU FOR YOUR ORDER • Λ И G E Я
+          </div>
+        </div>
+      </div>
+      <!-- Controls (Hidden when printing) -->
+      <div class="inv-no-print" style="display:flex; gap:10px; margin-top:12px;">
+        <button type="button" class="btn btn-primary" style="flex:1; height:42px; font-weight:800;" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button type="button" class="btn" style="height:42px; padding:0 18px;" onclick="document.getElementById('invoiceModal').style.display='none'">Close</button>
+      </div>
+    </div>
   </div>
 </body>
 </html>
