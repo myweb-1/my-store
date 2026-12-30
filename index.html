@@ -1038,8 +1038,9 @@
         inventoryData = invRes.data || [];
         saveCache(); renderOrders(); renderInventory();
       } catch (err) {
+        console.error('loadAllData error:', err);
         loadCache(); renderOrders(); renderInventory();
-        showToast(t('loadedCache'));
+        showToast('Error: ' + (err?.message || 'Failed to load — try Email Sign In'));
       }
     }
     async function adjustInventoryFromDetails(itemsDetails, delta) {
