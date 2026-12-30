@@ -453,6 +453,16 @@
       .tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
       .tab-btn { text-align: center; }
     }
+    .ord-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 16px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; cursor: pointer; transition: border-color 0.2s, transform 0.12s;
+    }
+    .ord-card:hover { border-color: var(--muted); transform: translateY(-1px); }
+    .ord-card-info { display: flex; flex-direction: column; gap: 3px; min-width: 150px; flex: 1; }
+    .ord-card-name { font-size: 15px; font-weight: 800; color: var(--text); }
+    .ord-card-phone { font-size: 12.5px; color: var(--muted); direction: ltr; width: fit-content; }
+    .ord-card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   </style>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" sizes="180x180" href="logo.png">
@@ -611,26 +621,8 @@
             <option value="مرتجع" data-i18n="stReturned">Returned</option>
           </select>
         </div>
-        <div class="panel">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th data-i18n="colCustomer">Customer</th>
-                  <th data-i18n="colItems">Items</th>
-                  <th data-i18n="colCost">Cost</th>
-                  <th data-i18n="colPrice">Final Price</th>
-                  <th data-i18n="colProfit">Net Profit</th>
-                  <th data-i18n="colStatus">Status</th>
-                  <th data-i18n="colActions">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="ordersBody"></tbody>
-            </table>
-          </div>
-          <div class="empty-state" id="ordersEmpty" style="display:none;" data-i18n="noOrders">No orders found.</div>
-        </div>
+        <div id="ordersBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div class="empty-state" id="ordersEmpty" style="display:none;" data-i18n="noOrders">No orders found.</div>
       </section>
       <section id="tab-inventory" class="fade-up" style="display:none;">
         <div class="toolbar" style="justify-content:space-between;">
@@ -1091,35 +1083,20 @@
       if (!filtered.length) { body.innerHTML = ''; empty.style.display = 'block'; return; }
       empty.style.display = 'none';
       body.innerHTML = filtered.map(o => {
-        const cost = Number(o.original_cost) || 0;
-        const price = Number(o.final_price) || 0;
-        const profit = price - cost;
-        const profitClass = profit > 0 ? 'profit-pos' : profit < 0 ? 'profit-neg' : 'profit-zero';
         const stClass = INACTIVE_STATUSES.includes(o.status) ? 'st-cancel' : o.status === 'تم التسليم' ? 'st-done' : 'st-active';
         const statusOptions = STATUS_LIST.map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${t(STATUS_LABEL_KEY[s])}</option>`).join('');
         return `
-          <tr>
-            <td><strong>#${o.id}</strong></td>
-            <td>
-              <div style="font-weight:700;">${escapeHtml(o.customer_name || '-')}</div>
-              <div class="muted">${escapeHtml(o.phone || '')}${o.alt_phone ? ' / ' + escapeHtml(o.alt_phone) : ''}</div>
-              ${o.address ? `<div class="muted" style="max-width:190px;">${escapeHtml(o.address)}</div>` : ''}
-            </td>
-            <td><div class="items-text">${escapeHtml(o.items_details || '-')}</div></td>
-            <td><input type="number" class="num-input" id="cost-${o.id}" value="${cost}" min="0" step="1" /></td>
-            <td><input type="number" class="num-input" id="price-${o.id}" value="${price}" min="0" step="1" /></td>
-            <td><span class="${profitClass}">${fmtMoney(profit)}</span></td>
-            <td><select class="status-select ${stClass}" onchange="changeOrderStatus(${o.id}, this.value)">${statusOptions}</select></td>
-            <td>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-sm btn-primary" onclick="saveOrderNumbers(${o.id})">${t('save')}</button>
-                <button class="btn btn-sm btn-success" onclick="sendOrderToWA(${o.id})">WA</button>
-                <button class="btn btn-sm" onclick="openInvoiceModal(${o.id})" title="Print Invoice">🧾</button>
-                <button class="btn btn-sm btn-danger" onclick="deleteOrder(${o.id})">${t('del')}</button>
-              </div>
-            </td>
-          </tr>
-        `;
+          <div class="ord-card" onclick="openOrderDetails(${o.id})">
+            <div class="ord-card-info">
+              <div class="ord-card-name">${escapeHtml(o.customer_name || '-')} <span class="muted" style="font-weight:600; font-size:12px;">#${o.id}</span></div>
+              <div class="ord-card-phone">${escapeHtml(o.phone || '-')}</div>
+            </div>
+            <div class="ord-card-actions" onclick="event.stopPropagation()">
+              <select class="status-select ${stClass}" onchange="changeOrderStatus(${o.id}, this.value)">${statusOptions}</select>
+              <button class="btn btn-sm btn-success" onclick="sendOrderToWA(${o.id})" title="WhatsApp">WA</button>
+              <button class="btn btn-sm" onclick="openInvoiceModal(${o.id})" title="Print Invoice">🧾</button>
+            </div>
+          </div>`;
       }).join('');
     }
     function renderInventory() {
@@ -1484,6 +1461,39 @@
     initRealtimeOrderAlerts();
     // ========== PRINTABLE INVOICE ==========
     let currentInvoiceTotal = 0;
+    function openOrderDetails(id) {
+      const o = ordersData.find(x => Number(x.id) === Number(id));
+      if (!o) return;
+      const cost = Number(o.original_cost) || 0;
+      const price = Number(o.final_price) || 0;
+      const profit = price - cost;
+      const pClass = profit > 0 ? 'profit-pos' : profit < 0 ? 'profit-neg' : 'profit-zero';
+      document.getElementById('odTitle').textContent = `Order #${o.id} — ${o.customer_name || ''}`;
+      document.getElementById('odBody').innerHTML = `
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:13px; line-height:1.7;">
+          <div><strong>Phone:</strong> <span dir="ltr">${escapeHtml(o.phone || '-')}${o.alt_phone ? ' / ' + escapeHtml(o.alt_phone) : ''}</span></div>
+          <div><strong>Address:</strong> ${escapeHtml(o.address || '-')}</div>
+        </div>
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div class="muted" style="font-size:11px; font-weight:700; margin-bottom:4px;">ITEMS</div>
+          <div class="items-text" style="max-width:none;">${escapeHtml(o.items_details || '-')}</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field" style="margin:0;"><label>${t('colCost')}</label><input type="number" id="cost-${o.id}" value="${cost}" min="0" /></div>
+          <div class="field" style="margin:0;"><label>${t('colPrice')}</label><input type="number" id="price-${o.id}" value="${price}" min="0" /></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--surface-2); border-radius:10px;">
+          <span class="muted" style="font-weight:700;">${t('colProfit')}</span>
+          <span class="${pClass}" style="font-size:16px;">${fmtMoney(profit)}</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="saveOrderNumbers(${o.id}); document.getElementById('orderDetailsModal').style.display='none';">${t('save')}</button>
+          <button class="btn btn-success" onclick="sendOrderToWA(${o.id})">WA</button>
+          <button class="btn" onclick="openInvoiceModal(${o.id})">🧾</button>
+          <button class="btn btn-danger" onclick="deleteOrder(${o.id}); document.getElementById('orderDetailsModal').style.display='none';">${t('del')}</button>
+        </div>`;
+      document.getElementById('orderDetailsModal').style.display = 'flex';
+    }
     function openInvoiceModal(orderId) {
       const o = (ordersData || []).find(x => Number(x.id) === Number(orderId));
       if (!o) return;
@@ -2029,6 +2039,16 @@ https://anger-wear.online/`);
         <button type="button" class="btn btn-primary" style="flex:1; height:42px; font-weight:800;" onclick="window.print()">🖨️ Print / Save PDF</button>
         <button type="button" class="btn" style="height:42px; padding:0 18px;" onclick="document.getElementById('invoiceModal').style.display='none'">Close</button>
       </div>
+    </div>
+  </div>
+  <!-- ORDER DETAILS MODAL -->
+  <div id="orderDetailsModal" style="display:none; position:fixed; inset:0; z-index:950; background:rgba(0,0,0,0.78); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:460px; max-height:90vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px; box-shadow:var(--shadow);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="odTitle" style="margin:0; font-size:17px; font-weight:800;">Order Details</h3>
+        <button type="button" class="btn btn-sm" onclick="document.getElementById('orderDetailsModal').style.display='none'">✕</button>
+      </div>
+      <div id="odBody" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
   </div>
 </body>
